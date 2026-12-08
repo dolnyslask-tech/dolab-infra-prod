@@ -120,7 +120,7 @@ function naprawWidok(recznie, powod) {
 // sama, np. pokazując element z fokusem, więc każde przewinięcie poza tymi
 // elementami jest cofane i liczone dla diagnostyki.
 let przewiniecia = 0;
-const WOLNO_PRZEWIJAC = ["treeBody", "pbody", "findList", "modalB"];
+const WOLNO_PRZEWIJAC = ["treeBody", "treeScroll", "pbody", "findList", "modalB"];
 
 function pilnujPrzewijania() {
   const dozwolony = el => !el || !el.id ? false : WOLNO_PRZEWIJAC.includes(el.id);

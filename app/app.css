@@ -563,3 +563,130 @@ table.lic.prv code,.modal-b p code{font-family:var(--mono);font-size:11px}
 .beta-uwaga b{display:block;font-size:13px;margin-bottom:4px}
 .beta-uwaga p{margin:6px 0 0}
 
+
+/* ==== Odświeżony wygląd paneli (gałąź redesign-paneli) ====
+   Mocniejszy kontrast i większe pismo w panelach, widoki jako podłużne paski
+   z krajobrazem, tło mapy jako karty, uchwyty krawędzi bez pudełka.
+   Ikony punktów na mapie bez zmian. Reguły są na końcu, bo nadpisują wcześniejsze. */
+
+/* Jeden przewijany obszar: widoki i warstwy przewijają się razem,
+   a nagłówek „Warstwy” zostaje przyklejony u góry listy. */
+.tree-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+.tree-scroll .tree-b{flex:none;overflow:visible;padding-bottom:16px}
+.tree-scroll .tree-h{position:sticky;top:0;z-index:2;background:var(--paper-2)}
+
+/* Nagłówki sekcji: czytelne, nie szary mono 9,5 px. */
+.pre-h,.tree-h{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink)}
+.pre-h{padding:12px 12px 2px}
+.tree-h{padding-top:10px;padding-bottom:8px;border-top:1px solid var(--rule)}
+.lnkbtn{font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.06em;color:var(--ink-3)}
+.lnkbtn:hover{color:var(--ink)}
+
+/* Widoki: jeden podłużny pasek na wiersz, krajobraz w tle, podpis na ciemnym przejściu. */
+.presety{display:flex;flex-direction:column;gap:6px;padding:8px 10px 12px;border-bottom:0}
+.pre{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;
+  width:100%;height:46px;padding:0 12px;border:0;border-radius:8px;overflow:hidden;cursor:pointer;text-align:left;
+  color:#fff;
+  box-shadow:0 1px 2px rgba(15,23,42,.18);transition:transform .12s,box-shadow .12s}
+/* Pełny zapis tła we wszystkich stanach: starsze reguły .pre.on i .pre:hover używają
+   skrótu background, który kasował obraz i aktywny pasek robił się biały. */
+.pre,.pre:hover,.pre.on,.pre.on:hover{background:linear-gradient(90deg,rgba(11,11,11,.78) 0%,rgba(11,11,11,.45) 55%,rgba(11,11,11,.08) 100%),
+    var(--baner,var(--pre-g,linear-gradient(120deg,#334155,#64748b))) center/cover no-repeat}
+.pre:hover{color:#fff;transform:translateY(-1px);box-shadow:0 4px 12px -4px rgba(15,23,42,.45)}
+.pre-t{font-size:13.5px;font-weight:700;letter-spacing:-.01em;line-height:1.15;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.pre-o{font-size:10.5px;font-weight:500;line-height:1.2;color:rgba(255,255,255,.82);
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pre.on,.pre.on:hover{color:#fff;box-shadow:inset 0 0 0 2.5px #FABC06,0 4px 12px -6px rgba(15,23,42,.5)}
+.pre.on::after{content:"";position:absolute;right:10px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#FABC06}
+/* Zastępcze krajobrazy z gradientu, dopóki nie ma obrazu z BANERY. */
+.pre[data-preset=start]{--pre-g:linear-gradient(180deg,#f6d27a 0%,#e9a93b 55%,#7c5a2c 100%)}
+.pre[data-preset=kamery]{--pre-g:linear-gradient(120deg,#1f2937,#475569)}
+.pre[data-preset=drogi]{--pre-g:linear-gradient(120deg,#3f3f46,#a1a1aa)}
+.pre[data-preset=kolej]{--pre-g:linear-gradient(120deg,#292524,#78716c)}
+.pre[data-preset=woda]{--pre-g:linear-gradient(120deg,#0c4a6e,#38bdf8)}
+.pre[data-preset=pogoda]{--pre-g:linear-gradient(120deg,#f59e0b 0%,#93c5fd 60%,#475569 100%)}
+.pre[data-preset=gory]{--pre-g:linear-gradient(180deg,#bfdbfe 0%,#64748b 60%,#334155 100%)}
+.pre[data-preset=energia]{--pre-g:linear-gradient(120deg,#78350f,#facc15)}
+.pre[data-preset=surowce]{--pre-g:linear-gradient(120deg,#44403c,#a8a29e)}
+.pre[data-preset=pomiary]{--pre-g:linear-gradient(120deg,#134e4a,#5eead4)}
+
+/* Grupy i warstwy: większe pismo, pełny kontrast. */
+.tnode>button{font-size:13px;font-weight:700;color:var(--ink);padding:8px 12px;gap:8px}
+.tw{stroke:var(--ink-3)}
+.tc{font-family:var(--sans);font-size:11px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.lyr{font-size:12.5px;color:var(--ink-2);padding:5px 12px 5px 26px;gap:9px}
+.lyr:hover{color:var(--ink)}
+.lyr input:checked~.lb{color:var(--ink);font-weight:500}
+.lyr .n{font-family:var(--sans);font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.lyr .cb,.tgsel{width:15px;height:15px;border:1.5px solid var(--ink-4);border-radius:4px}
+.lyr input:checked+.cb,.tgsel.all{background:#0B0B0B;border-color:#0B0B0B}
+.lyr input:checked+.cb::after{width:7px;height:3.5px;border-width:0 0 2px 2px}
+.tgsel.all::after{left:3px;top:3.5px;width:7px;height:3.5px;border-width:0 0 2px 2px}
+.tgsel.mix{border-color:var(--ink-3)}
+.tgsel.mix::after{left:2.5px;top:5.2px;width:7px;height:2px;background:var(--ink-3)}
+.lyr:hover .cb,.tnode>button:hover .tgsel{border-color:var(--ink)}
+
+/* Tło mapy: karty z miniaturą zamiast listy wyboru. */
+.tkids.tlo{padding:4px 12px 10px}
+.tlo-karty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tlo-k{position:relative;display:flex;flex-direction:column;gap:4px;cursor:pointer;min-width:0}
+.tlo-k input{position:absolute;width:0;height:0;opacity:0;pointer-events:none}
+.tlo-m{display:block;height:38px;border-radius:6px;border:1.5px solid var(--rule-2);background:#fff;
+  transition:border-color .12s,box-shadow .12s}
+.tlo-n{font-size:10.5px;font-weight:500;color:var(--ink-2);text-align:center;line-height:1.2;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlo-k:hover .tlo-m{border-color:var(--ink-3)}
+.tlo-k.on .tlo-m{border-color:#0B0B0B;box-shadow:0 0 0 2px #FABC06}
+.tlo-k.on .tlo-n{color:var(--ink);font-weight:700}
+.tlo-k input:focus-visible+.tlo-m{outline:2px solid var(--gold);outline-offset:2px}
+.tlo-m[data-m=b-none]{background:#fff linear-gradient(90deg,transparent 48%,#cbd5e1 48% 52%,transparent 52%) center/14px 14px,
+  linear-gradient(0deg,transparent 48%,#e2e8f0 48% 52%,transparent 52%) center/14px 14px}
+.tlo-m[data-m=b-orto]{background:radial-gradient(circle at 25% 35%,#6b8f4e 0 22%,transparent 23%),
+  radial-gradient(circle at 70% 65%,#a39062 0 26%,transparent 27%),radial-gradient(circle at 80% 20%,#4f6d3a 0 18%,transparent 19%),#8aa66a}
+.tlo-m[data-m=b-s2]{background:radial-gradient(circle at 30% 60%,#2f5d3a 0 30%,transparent 31%),
+  radial-gradient(circle at 75% 30%,#557a46 0 25%,transparent 26%),linear-gradient(135deg,#3d6b45,#7d8f5a)}
+.tlo-m[data-m=b-nasa]{background:radial-gradient(ellipse at 35% 40%,rgba(255,255,255,.95) 0 18%,transparent 34%),
+  radial-gradient(ellipse at 75% 70%,rgba(255,255,255,.85) 0 14%,transparent 30%),linear-gradient(135deg,#4c7a4f,#2f5a7a)}
+.tlo-m[data-m=b-noc]{background:radial-gradient(circle at 30% 45%,#fde68a 0 2.5px,transparent 3.5px),
+  radial-gradient(circle at 62% 30%,#fcd34d 0 2px,transparent 3px),radial-gradient(circle at 70% 70%,#fde68a 0 3px,transparent 4px),
+  radial-gradient(circle at 18% 75%,#fcd34d 0 1.5px,transparent 2.5px),#0f172a}
+.tlo-m[data-m=b-topo]{background:repeating-radial-gradient(circle at 40% 55%,transparent 0 5px,#c9a66b 5px 6px),#f3ead6}
+/* Rzeźba terenu: przełącznik, bo to tryb mapy, a nie warstwa z obiektami. */
+.przel{display:flex;align-items:center;gap:10px;margin-top:10px;cursor:pointer;font-size:12.5px;color:var(--ink);font-weight:500}
+.przel input{position:absolute;width:0;height:0;opacity:0;pointer-events:none}
+.przel-t{position:relative;flex:none;width:30px;height:17px;border-radius:999px;background:var(--rule-2);transition:background .15s}
+.przel-t::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 2px rgba(15,23,42,.3);transition:transform .15s}
+.przel input:checked+.przel-t{background:#0B0B0B}
+.przel input:checked+.przel-t::after{transform:translateX(13px)}
+.przel input:focus-visible+.przel-t{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Panel po prawej (Na mapie i szczegóły): większe, ciemniejsze pismo. */
+.leg-g{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 5px}
+.leg-r{font-size:13px;color:var(--ink);padding:3px 0;gap:9px}
+.leg-r .n{font-family:var(--sans);font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+/* Uchwyty krawędzi: sama strzałka, bez pudełka i cienia. */
+.kraw{width:26px;height:48px;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink)}
+.kraw svg{width:18px;height:18px;stroke-width:2.6;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)}
+.kraw:hover{background:none;color:#0B0B0B;border:0}
+.kraw:hover svg{transform:scale(1.15)}
+
+/* Linia zmiany szerokości: szara przy najechaniu, żółta tylko w trakcie przeciągania. */
+.grip:hover::after{background:var(--rule-2)}
+.grip.on::after{background:var(--gold)}
+
+/* Współrzędne: wyraźne, na białym, cyfry tabelaryczne. */
+.coord{font-family:var(--sans);font-size:11.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;
+  background:rgba(255,255,255,.94);border:1px solid var(--rule-2);border-radius:6px;padding:5px 10px;
+  box-shadow:0 1px 3px rgba(15,23,42,.12);letter-spacing:.01em}
+.coord-s{display:inline-block;width:1px;height:10px;background:var(--rule-2);margin:0 8px;vertical-align:-1px}
+.coord-z{color:var(--ink-3);font-weight:500}
+
+/* Krzyżyk chowania panelu w wierszu „Warstwy”, za „Nic” (nagłówek jest teraz przyklejony,
+   więc pozycja absolutna lądowała na przyciskach). Szerszy panel: większe pismo
+   ucinało plakietkę NA ŻYWO i nazwy warstw. */
+.tree .tree-h .icon-x{position:static}
+:root{--tw:250px}

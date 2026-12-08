@@ -88,7 +88,7 @@ function tipText(f) {
   }
 }
 map.on("mousemove", e => {
-  $("#coord").textContent = `${e.lngLat.lat.toFixed(4)}° N  ${e.lngLat.lng.toFixed(4)}° E  ·  z ${map.getZoom().toFixed(1)}`;
+  pokazKoord(e.lngLat.lat, e.lngLat.lng);
   const f = pick(e.point);
   map.getCanvas().style.cursor = f ? "pointer" : "";
   if (!f) { tip.classList.remove("on"); return; }
@@ -122,7 +122,12 @@ map.on("moveend", () => { if (Object.values(ITEMS).some(i => i.pojazd && i.on)) 
 // Ulice ładują się leniwie po osiągnięciu progu zoomu. Przy przesunięciu mapy
 // sprawdza to tylko ten handler, przy przełączeniu warstwy applyVisibility().
 map.on("moveend", () => { sprawdzLeniwe(); });
-map.on("moveend", () => { const c = map.getCenter(); $("#coord").textContent = `${c.lat.toFixed(4)}° N  ${c.lng.toFixed(4)}° E  ·  z ${map.getZoom().toFixed(1)}`; });
+map.on("moveend", () => { const c = map.getCenter(); pokazKoord(c.lat, c.lng); });
+// Współrzędne po polsku (przecinek dziesiętny), z odstępami zamiast ciągu znaków.
+function pokazKoord(lat, lng) {
+  const f = (x, n) => x.toFixed(n).replace(".", ",");
+  $("#coord").innerHTML = `${f(lat, 4)}° N<span class="coord-s"></span>${f(lng, 4)}° E<span class="coord-s"></span><span class="coord-z">zoom ${f(map.getZoom(), 1)}</span>`;
+}
 
 const USER = {};
 let userN = 0;

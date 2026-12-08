@@ -100,7 +100,7 @@ const SAT_GROUPS = {
 };
 
 const TREE = [
-  {id: "podklad", label: "Podkład", radio: "base", items: BASEMAPS.map((b, i) => (
+  {id: "podklad", label: "Tło mapy", radio: "base", items: BASEMAPS.map((b, i) => (
     {id: b.id, label: b.label, sw: [null, null], on: i === 0, base: b}
   )).concat([
     {id: "b-teren", label: "Rzeźba terenu 3D", sw: ["ar", "#a08a5b"], on: true, teren: true, osobno: true},

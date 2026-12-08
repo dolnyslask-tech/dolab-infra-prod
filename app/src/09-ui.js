@@ -429,7 +429,7 @@ map.on("load", async () => {
   // Open-Meteo przelicza „current” co 15 min; 30 min trzyma nas daleko od limitu dobowego.
   setInterval(() => { if (!document.hidden && ITEMS["w-chm"].on) loadChmury(); }, 30 * 60e3);
   const c = map.getCenter();
-  $("#coord").textContent = `${c.lat.toFixed(4)}° N  ${c.lng.toFixed(4)}° E  ·  z ${map.getZoom().toFixed(1)}`;
+  pokazKoord(c.lat, c.lng);
   document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
   window.addEventListener("resize", () => naprawWidok());
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { naprawWidok(); tickSats(true); } });

@@ -57,10 +57,10 @@ function probka(it, px = 16) {
 }
 
 function renderTree() {
-  const body = $("#treeBody");
+  const body = $("#treeBody"), przewijany = $("#treeScroll") || body;
   // innerHTML zeruje przewinięcie, a drzewo przerysowuje się samo przy danych
   // na żywo. Bez odtworzenia lista skacze na górę w trakcie klikania.
-  const scroll = body.scrollTop;
+  const scroll = przewijany.scrollTop;
   const h = [];
   for (const g of TREE) {
     const onN = g.items.filter(i => i.on).length;
@@ -68,7 +68,22 @@ function renderTree() {
       data-selg="${g.id}" title="${onN === g.items.length ? "Odznacz" : "Zaznacz"} wszystkie: ${esc(g.label)}"></span>`;
     h.push(`<div class="tnode${openGroups.has(g.id) ? " open" : ""}" data-g="${g.id}">
       <button data-tg="${g.id}">${selHtml}<svg class="tw" viewBox="0 0 10 10"><path d="M3 1.5L7 5 3 8.5"/></svg>${esc(g.label)}
-      ${g.live ? '<span class="tgrp-live">NA ŻYWO</span>' : ""}<span class="tc">${onN}/${g.items.length}</span></button><div class="tkids">`);
+      ${g.live ? '<span class="tgrp-live">NA ŻYWO</span>' : ""}<span class="tc">${g.radio ? "" : `${onN}/${g.items.length}`}</span></button><div class="tkids${g.radio ? " tlo" : ""}">`);
+    // Tło mapy to wybór jednej mapy, nie zestaw warstw: karty z miniaturą
+    // zamiast listy, a rzeźba terenu jako przełącznik pod nimi.
+    if (g.radio) {
+      h.push('<div class="tlo-karty">');
+      for (const it of g.items.filter(i => !i.osobno)) {
+        h.push(`<label class="tlo-k${it.on ? " on" : ""}" title="${esc(it.label)}"><input type="radio" name="${g.radio}" data-l="${it.id}" ${it.on ? "checked" : ""}>
+          <span class="tlo-m" data-m="${it.id}"></span><span class="tlo-n">${esc(KROTKO_TLA[it.id] || it.label)}</span></label>`);
+      }
+      h.push("</div>");
+      for (const it of g.items.filter(i => i.osobno)) {
+        h.push(`<label class="przel"><input type="checkbox" data-l="${it.id}" ${it.on ? "checked" : ""}><span class="przel-t"></span><span class="lb">${esc(it.label)}</span></label>`);
+      }
+      h.push("</div></div>");
+      continue;
+    }
     for (const it of g.items) {
       if (!(it.id in countCache) || it.live) countCache[it.id] = countFor(it);
       const sw = probka(it);
@@ -80,7 +95,7 @@ function renderTree() {
     h.push("</div></div>");
   }
   body.innerHTML = h.join("");
-  body.scrollTop = scroll;
+  przewijany.scrollTop = scroll;
 }
 function liveTitle(k) {
   const s = S.src[k];
@@ -106,25 +121,28 @@ function applyBulkToggle(items, on) {
 // Preset zastępuje włączone warstwy, a nie dokłada, żeby dwa kliknięcia nie dały
 // sumy dwóch tematów. Widoku mapy nie przesuwa. Widoki tematyczne, nie rankingi.
 const SZKIELET = ["r-A", "r-S", "r-DK", "w-r", "b-l"];
+// Krótkie podpisy pod miniaturami tła mapy (pełna nazwa w podpowiedzi).
+const KROTKO_TLA = {"b-none": "Czysta mapa", "b-orto": "Ortofoto", "b-s2": "Satelita", "b-nasa": "Satelita wczoraj",
+  "b-noc": "Nocą", "b-topo": "Turystyczna"};
 const KAMERY = ["c-k", "c-d", "c-o", "c-g", "c-a", "c-z", "c-v", "c-l"];
 const PRESETY = [
-  {id: "start", label: "Start", opis: "Zestaw startowy: szkielet regionu", warstwy: () => ZESTAW_STARTOWY, podklad: "b-none"},
-  {id: "kamery", label: "Kamery", opis: "Wszystkie kamery na tle dróg i rzek", warstwy: () => [...KAMERY]},
-  {id: "drogi", label: "Drogi i ruch", opis: "Drogi, utrudnienia GDDKiA, kamery, tablice i drogowe stacje meteo",
+  {id: "start", krotko: "szkielet regionu", label: "Start", opis: "Zestaw startowy: szkielet regionu", warstwy: () => ZESTAW_STARTOWY, podklad: "b-none"},
+  {id: "kamery", krotko: "wszystkie kamery", label: "Kamery", opis: "Wszystkie kamery na tle dróg i rzek", warstwy: () => [...KAMERY]},
+  {id: "drogi", krotko: "utrudnienia, kamery, meteo", label: "Drogi i ruch", opis: "Drogi, utrudnienia GDDKiA, kamery, tablice i drogowe stacje meteo",
    warstwy: () => ["r-DW", "d-ut", "m-tab", "m-dro", "p-d", "b-d", ...KAMERY]},
-  {id: "kolej", label: "Kolej", opis: "Sieć kolejowa, pociągi na żywo, mosty, przejścia i kolej towarowa",
+  {id: "kolej", krotko: "sieć i pociągi na żywo", label: "Kolej", opis: "Sieć kolejowa, pociągi na żywo, mosty, przejścia i kolej towarowa",
    warstwy: () => ["k-e", "k-n", "k-w", "k-b", "k-x", "p-dal", "p-reg", "p-k", "b-k", "g-t", "g-i"]},
-  {id: "woda", label: "Woda", opis: "Rzeki, zbiorniki, wodowskazy, jazy, mosty, radar i ostrzeżenia",
+  {id: "woda", krotko: "rzeki, wodowskazy, radar", label: "Woda", opis: "Rzeki, zbiorniki, wodowskazy, jazy, mosty, radar i ostrzeżenia",
    warstwy: () => ["w-k", "w-je", "w-zb", "w-st", "w-g", "m-wod", "e-sl", "e-oc", "p-d", "p-k", "p-p", "g-p", "w-radar", "w-ost"]},
-  {id: "pogoda", label: "Pogoda", opis: "Chmury, radar, ostrzeżenia IMGW, powietrze i stacje meteo",
+  {id: "pogoda", krotko: "radar, ostrzeżenia, powietrze", label: "Pogoda", opis: "Chmury, radar, ostrzeżenia IMGW, powietrze i stacje meteo",
    warstwy: () => ["w-chm", "w-radar", "w-ost", "a-pm", "m-pog", "m-dro"]},
-  {id: "gory", label: "Góry", opis: "Szczyty, kamery górskie, chmury i meteo; podkład turystyczny",
+  {id: "gory", krotko: "szczyty i kamery górskie", label: "Góry", opis: "Szczyty, kamery górskie, chmury i meteo; podkład turystyczny",
    warstwy: () => ["t-gl", "t-sz", "c-g", "c-v", "m-pog", "w-chm", "w-radar", "w-ost"], podklad: "b-topo"},
-  {id: "energia", label: "Energetyka", opis: "Sieć 110 do 400 kV, stacje, elektrownie, OZE i gaz",
+  {id: "energia", krotko: "sieć 110-400 kV, OZE", label: "Energetyka", opis: "Sieć 110 do 400 kV, stacje, elektrownie, OZE i gaz",
    warstwy: () => ["e-hi", "e-sth", "e-mid", "e-st1", "e-el", "e-pv", "e-wi", "e-gaz", "x-ga"]},
-  {id: "surowce", label: "Surowce", opis: "Kopalnie, szyby, tereny przemysłowe i kolej towarowa",
+  {id: "surowce", krotko: "kopalnie i przemysł", label: "Surowce", opis: "Kopalnie, szyby, tereny przemysłowe i kolej towarowa",
    warstwy: () => ["x-ko", "x-sz", "x-te", "k-e", "k-n", "g-t"]},
-  {id: "pomiary", label: "Pomiary", opis: "Wszystkie stacje i czujniki: meteo, woda, powietrze, inne",
+  {id: "pomiary", krotko: "stacje i czujniki", label: "Pomiary", opis: "Wszystkie stacje i czujniki: meteo, woda, powietrze, inne",
    warstwy: () => ["m-pog", "m-wod", "m-pow", "m-dro", "m-inne", "w-g", "a-pm"]},
 ];
 // Źródła wyłączone przy budowie zostają w ITEMS, ale preset nie może ich po cichu włączyć.
@@ -162,7 +180,10 @@ function renderPresety() {
   el.innerHTML = PRESETY.map(p => {
     const z = zestawPresetu(p);
     const ten = z.size === wl.size && [...z].every(id => wl.has(id)) && (!p.podklad || ITEMS[p.podklad]?.on);
-    return `<button class="pre${ten ? " on" : ""}" data-preset="${p.id}" title="${esc(p.opis)}">${esc(p.label)}</button>`;
+    // Podłużny pasek z krajobrazem (BANERY w 05a-banery.js, bez obrazu gradient z CSS).
+    const tlo = typeof BANERY !== "undefined" && BANERY[p.id] ? ` style="--baner:url('${BANERY[p.id]}')"` : "";
+    return `<button class="pre${ten ? " on" : ""}" data-preset="${p.id}" title="${esc(p.opis)}"${tlo}>
+      <span class="pre-t">${esc(p.label)}</span><span class="pre-o">${esc(p.krotko || "")}</span></button>`;
   }).join("");
 }
 $("#presety")?.addEventListener("click", e => {
