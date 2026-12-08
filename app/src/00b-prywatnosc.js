@@ -23,6 +23,7 @@ const KIEDY = {
   warstwa: "po włączeniu warstwy",
   klik: "po kliknięciu obiektu",
   menu: "po wybraniu polecenia w menu",
+  czat: "po otwarciu czatu ze Steve'em",
 };
 
 const POLACZENIA = [
@@ -72,6 +73,14 @@ const POLACZENIA = [
    hosty: ["youtube-nocookie.com", "youtube.com", "ytimg.com", "googlevideo.com", "google.com", "gstatic.com"], polityka: "https://policies.google.com/privacy"},
   {kto: "PSE S.A. (Konstancin-Jeziorna)", co: "stan systemu elektroenergetycznego", kiedy: "menu",
    dane: "data dnia; serwer w chmurze Microsoft Azure (Microsoft jest na liście EU-US Data Privacy Framework)", hosty: ["pse.pl"], polityka: "https://www.pse.pl/zasady-przetwarzania-danych-osobowych"},
+  // Czat: przeglądarka łączy się tylko z pośrednikiem (workers.dev); do Anthropic
+  // pisze pośrednik, nie przeglądarka, ale gość musi wiedzieć, dokąd trafia treść.
+  {kto: "Cloudflare (Cloudflare, Inc., USA)", co: "pośrednik czatu ze Steve'em (trzyma klucz API)", kiedy: "czat",
+   dane: "adres IP, treść wiadomości do czatu, lista warstw mapy i ich stan; pośrednik nie zapisuje rozmów; Cloudflare jest na liście EU-US Data Privacy Framework",
+   hosty: ["workers.dev"], polityka: "https://www.cloudflare.com/privacypolicy/"},
+  {kto: "Anthropic (Anthropic PBC, USA)", co: "model językowy Claude odpowiadający w czacie", kiedy: "czat",
+   dane: "treść wiadomości do czatu, lista warstw mapy i ich stan, przekazane przez pośrednika (bez Twojego adresu IP); nie wpisuj w czacie danych osobowych",
+   hosty: ["anthropic.com"], polityka: "https://www.anthropic.com/legal/privacy"},
 ];
 
 const hostPolaczenia = host => POLACZENIA.find(p => p.hosty.some(h => host === h || host.endsWith("." + h)));
