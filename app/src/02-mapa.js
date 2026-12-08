@@ -220,10 +220,13 @@ function addLayers() {
   const OSTRZ_KOLOR = ["match", ["get", "st"], 3, C.ostrz3, 2, C.ostrz2, 1, C.ostrz1, C.ostrzS];
   const zjMatch = f => { const e = ["match", ["get", "zj"]]; for (const k in ZJAWISKA) if (k !== "inne") e.push(k, f(k)); e.push(f("inne")); return e; };
   L({id: "w-ost", type: "fill", source: "ostrzezenia", layout: {visibility: "none"},
-     paint: {"fill-color": zjMatch(k => ZJAWISKA[k].kolor), "fill-opacity": .1}});
+     paint: {"fill-color": zjMatch(k => ZJAWISKA[k].kolor), "fill-opacity": ["match", ["get", "st"], 1, .04, 2, .07, .1]}});
+  // Wzór zależy od zjawiska i stopnia (gęstość znaków, 01b-ikony.js).
+  const wzorWgStopnia = (kb = kubekWzoru()) => zjMatch(k => !OSTRZ_ZJAWISKA.has(k) ? "" : ["match", ["get", "st"],
+    1, obrazWzoru(k, 1, kb), 2, obrazWzoru(k, 2, kb), obrazWzoru(k, 3, kb)]);
   L({id: "w-ost-w", type: "fill", source: "ostrzezenia", layout: {visibility: "none"},
-     paint: {"fill-pattern": zjMatch(k => obrazWzoru(k)), "fill-opacity": .95}});
-  wzorOstrzezen = kb => zjMatch(k => obrazWzoru(k, kb));
+     paint: {"fill-pattern": wzorWgStopnia(), "fill-opacity": 1}});
+  wzorOstrzezen = wzorWgStopnia;
   // Obwódka biegnie wokół każdej gminy, więc cienka i półprzezroczysta, inaczej rysuje siatkę.
   L({id: "w-ost-l", type: "line", source: "ostrzezenia", layout: {visibility: "none"},
      paint: {"line-color": OSTRZ_KOLOR, "line-width": W([6, .6, 10, 1.2]), "line-opacity": .55}});
@@ -532,7 +535,7 @@ function updatePlaces() {
 }
 map.on("moveend", updatePlaces);
 // Stały rozmiar kratki ostrzeżeń przy zoomie (patrz WZOR_KUBKI w 01b-ikony.js).
-let wzorOstrzezen = null, kubekOstrz = null;
+let wzorOstrzezen = null, kubekOstrz = null, OSTRZ_ZJAWISKA = new Set();
 map.on("zoom", () => {
   if (!wzorOstrzezen || !map.getLayer("w-ost-w")) return;
   const kb = kubekWzoru();

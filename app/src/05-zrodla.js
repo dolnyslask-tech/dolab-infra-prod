@@ -167,6 +167,9 @@ async function loadOstrzezenia() {
           szansa: w.lista[0].prawdopodobienstwo, biuro: w.lista[0].biuro}});
     }
     map.getSource("ostrzezenia").setData({type: "FeatureCollection", features: feats});
+    // Wzory tylko dla zjawisk, które są w danych: każdy wzór to kilka obrazów (stopnie × kubki zoomu).
+    OSTRZ_ZJAWISKA = new Set(feats.map(f => f.properties.zj));
+    if (wzorOstrzezen && map.getLayer("w-ost-w")) map.setPaintProperty("w-ost-w", "fill-pattern", wzorOstrzezen());
     return Object.keys(ostrzPowiaty).length;
   });
 }

@@ -47,8 +47,12 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
 .czat-f button{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:8px 14px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}
 .czat-f button:disabled{opacity:.35;cursor:default}
 .czat-k{font:10px var(--mono);color:var(--ink-4);margin-top:6px;text-align:right}
+/* Do 1100 px drzewo, panel i czat leżą nad mapą (position:absolute), więc
+   w siatce zostaje sama mapa. Przy "auto minmax(0,1fr)" mapa wpadała do kolumny
+   auto, ta zwijała się razem z płótnem do 1 px i ekran robił się biały. */
 @media(max-width:1100px){
-  .grid.z-czatem,.grid.z-czatem.noaside{grid-template-columns:auto minmax(0,1fr)}
+  .grid.z-czatem,.grid.z-czatem.noaside{grid-template-columns:minmax(0,1fr)}
+  .grid.z-czatem > .mapcol{grid-column:1}
   .czat{position:absolute;right:0;top:34px;bottom:30px;width:min(360px,92vw);z-index:42;box-shadow:-12px 0 30px -18px rgba(15,23,42,.4)}
 }
 /* Tryb AI: panele schowane, czat jako pływający kafelek nad mapą. Po regułach
@@ -121,7 +125,8 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
 .czat-pasek.gotowe .czat-krec{animation:none;border-color:var(--ok)}
 .czat-pasek.info .czat-krec{display:none}
 @media(prefers-reduced-motion:reduce){.czat-krec{animation-duration:2.4s}}
-.mapctl .ai-on{background:var(--ink);color:#fff}`;
+.mapctl .ai-on{background:var(--ink);color:#fff}
+@media(max-width:1100px){.grid.tryb-ai{grid-template-columns:minmax(0,1fr)}.grid.tryb-ai > .mapcol{grid-column:1}}`;
   document.head.appendChild(s);
 })();
 

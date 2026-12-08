@@ -356,7 +356,7 @@ const ZJAWISKA = {
   mgla:   {nazwa: "mgła",              kolor: "#64748b", re: /mgł|szadź/i},
   burza:  {nazwa: "burza",             kolor: "#7c3aed", re: /burz|grad/i},
   snieg:  {nazwa: "śnieg",             kolor: "#0369a1", re: /śnie|zawiej|zamie/i},
-  lod:    {nazwa: "oblodzenie",        kolor: "#0891b2", re: /marzn|oblodz|gołoled/i},
+  lod:    {nazwa: "oblodzenie",        kolor: "#0c4a6e", re: /marzn|oblodz|gołoled/i},
   mroz:   {nazwa: "mróz",              kolor: "#1d4ed8", re: /mróz|mroz|przymroz/i},
   deszcz: {nazwa: "deszcz",            kolor: "#2563eb", re: /deszcz|opad|roztop/i},
   wiatr:  {nazwa: "wiatr",             kolor: "#0f766e", re: /wiatr/i},
@@ -367,94 +367,134 @@ const ZJAWISKA = {
 // "opady marznące" to oblodzenie, a nie deszcz.
 const rodzajZjawiska = nazwa => Object.keys(ZJAWISKA).find(k => ZJAWISKA[k].re?.test(nazwa || "")) || "inne";
 
-// Kafel powtarzany bez szwu: każdy kształt rysujemy też przesunięty o ±S w obu
-// osiach, więc to, co wystaje za krawędź, wraca z drugiej strony.
-const WZOR_PX = 64;
+/* Wzory ostrzeżeń. Zasada: im wyższy stopień, tym gęściej i wyraźniej.
+   I stopień to rzadko rozsiane znaki (kilka ludzików na całym powiecie), żeby
+   ostrzeżenie było widać, ale mapa nadal czytała się normalnie; III stopień
+   pokrywa teren jak intensywne opady śniegu. Bez kratek i gęstych kresek: te
+   zasłaniały drogi i obiekty.
+
+   Kafel powtarzany bez szwu: każdy kształt rysujemy też przesunięty o ±S w obu
+   osiach, więc to, co wystaje za krawędź, wraca z drugiej strony. Punkty leżą
+   na rozrzuconej siatce (komórka + losowe przesunięcie), żeby znaki nie zbijały
+   się w kępy i przy I stopniu stały daleko od siebie. */
+const WZOR_PX = 160;
 /* MapLibre rysuje wzór w skali kafla: między pełnymi poziomami zoomu rośnie do 2×,
    a na pełnym poziomie skacze z powrotem. Każdy ułamek zoomu (kubek) dostaje więc
    ten sam obraz z innym pixelRatio, dobranym tak, żeby na ekranie wzór miał stały,
-   średni rozmiar (√2 × WZOR_PX). Zmianę kubka obsługuje map.on("zoom") w 02-mapa.js. */
+   średni rozmiar. Zmianę kubka obsługuje map.on("zoom") w 02-mapa.js. */
 const WZOR_KUBKI = 8;
 const kubekWzoru = () => Math.min(WZOR_KUBKI - 1, Math.floor((map.getZoom() % 1) * WZOR_KUBKI));
 const WZOR_DANE = new Map();
-function obrazWzoru(rodzaj, kubek = kubekWzoru()) {
-  const id = `wz:${rodzaj}:${kubek}`;
+const stopienWzoru = st => Math.min(3, Math.max(1, Number(st) || 1));
+function obrazWzoru(rodzaj, st = 1, kubek = kubekWzoru()) {
+  st = stopienWzoru(st);
+  const id = `wz:${rodzaj}:${st}:${kubek}`;
   if (map.hasImage(id)) return id;
-  const pr = 2 * 2 ** ((kubek + .5) / WZOR_KUBKI) / Math.SQRT2;
-  if (!WZOR_DANE.has(rodzaj)) WZOR_DANE.set(rodzaj, rysujWzor(rodzaj));
-  map.addImage(id, WZOR_DANE.get(rodzaj), {pixelRatio: pr});
+  // Współczynnik 3 dobrany pomiarem w przeglądarce (kafel 160 jednostek ≈ 175 px
+  // na ekranie przy każdym zoomie, jednostka ≈ 1,1 px); 2 ** ułamek znosi
+  // skalowanie MapLibre między pełnymi poziomami zoomu.
+  const pr = 3 * 2 ** ((kubek + .5) / WZOR_KUBKI) / Math.SQRT2;
+  const klucz = rodzaj + ":" + st;
+  if (!WZOR_DANE.has(klucz)) WZOR_DANE.set(klucz, rysujWzor(rodzaj, st));
+  map.addImage(id, WZOR_DANE.get(klucz), {pixelRatio: pr});
   return id;
 }
-function rysujWzor(rodzaj) {
-  // Mgła i opady na większym kaflu: na 64 px powtórzenie widać gołym okiem.
-  const zOpadem = ["burza", "deszcz", "snieg"].includes(rodzaj);
-  const S = rodzaj === "mgla" || zOpadem ? 2 * WZOR_PX : WZOR_PX, k = 2, c = document.createElement("canvas");
+
+// Ludzik ślizgający się na lodzie (jak na znaku ostrzegawczym): stopy w (x, y).
+function ludzikNaLodzie(g, x, y) {
+  g.beginPath(); g.arc(x - 6, y - 21, 3.2, 0, 7); g.fill();
+  g.beginPath();
+  g.moveTo(x - 4.5, y - 16.5); g.lineTo(x + 1.5, y - 8);          // tułów odchylony do tyłu
+  g.moveTo(x - 3.5, y - 14);   g.lineTo(x - 10, y - 10);          // ręka w tył
+  g.moveTo(x - 2.5, y - 14.5); g.lineTo(x + 5, y - 18);           // ręka w górę
+  g.moveTo(x + 1.5, y - 8);    g.lineTo(x + 10, y - 10.5);        // noga wyrzucona do przodu
+  g.moveTo(x + 1.5, y - 8);    g.lineTo(x - 1.5, y + 0.5);        // noga na lodzie
+  g.stroke();
+  g.lineWidth = 1;
+  g.beginPath(); g.moveTo(x + 8, y - 4); g.lineTo(x + 13, y - 6); g.moveTo(x + 8, y - 1); g.lineTo(x + 13, y - 2); g.stroke();
+}
+function sniezynka(g, x, y, r) {
+  for (let a = 0; a < 3; a++) {
+    const t = a * Math.PI / 3;
+    g.beginPath(); g.moveTo(x - r * Math.cos(t), y - r * Math.sin(t)); g.lineTo(x + r * Math.cos(t), y + r * Math.sin(t)); g.stroke();
+  }
+}
+
+function rysujWzor(rodzaj, st) {
+  const S = WZOR_PX, k = 2, c = document.createElement("canvas");
   c.width = c.height = S * k;
   const g = c.getContext("2d");
   g.scale(k, k); g.lineCap = "round"; g.lineJoin = "round";
-  let z = 7;                                        // stały los: ten sam wzór przy każdym starcie
+  let z = 7 + 31 * st;                              // stały los: ten sam wzór przy każdym starcie
   const los = () => ((z = (z * 16807) % 2147483647) / 2147483647);
   const wokol = f => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { g.save(); g.translate(dx, dy); f(); g.restore(); } };
   const kol = ZJAWISKA[rodzaj]?.kolor || ZJAWISKA.inne.kolor;
-  const punkty = (n, f) => { for (let i = 0; i < n; i++) { const x = los() * S, y = los() * S; wokol(() => f(x, y, i)); } };
-  if (rodzaj === "deszcz") {
-    g.strokeStyle = kol; g.globalAlpha = .6; g.lineWidth = 1.4;
-    punkty(22, (x, y) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y + 9); g.stroke(); });
-  } else if (rodzaj === "burza") {
-    g.fillStyle = "#facc15"; g.strokeStyle = "#7c5a00"; g.lineWidth = 1; g.lineJoin = "round";
-    punkty(5, (x, y) => {
-      g.beginPath(); g.moveTo(x + 4, y); g.lineTo(x - 2, y + 11); g.lineTo(x + 2, y + 11); g.lineTo(x - 2, y + 21);
-      g.lineTo(x + 8, y + 8); g.lineTo(x + 3, y + 8); g.lineTo(x + 7, y); g.closePath(); g.fill(); g.stroke();
+  const ile = t => t[st - 1];
+  const krycie = [.55, .7, .85][st - 1];
+  // n punktów rozrzuconych po siatce, żeby nie zbijały się w kępy.
+  const punkty = (n, f) => {
+    const m = Math.ceil(Math.sqrt(n)), kom = S / m, wolne = [];
+    for (let i = 0; i < m * m; i++) wolne.push(i);
+    for (let i = 0; i < n; i++) {
+      const j = wolne.splice(Math.floor(los() * wolne.length), 1)[0];
+      const x = (j % m + .2 + .6 * los()) * kom, y = (Math.floor(j / m) + .2 + .6 * los()) * kom;
+      wokol(() => f(x, y, i));
+    }
+  };
+  g.strokeStyle = g.fillStyle = kol; g.globalAlpha = krycie;
+  if (rodzaj === "lod") {
+    g.lineWidth = 2.2;
+    punkty(ile([1, 3, 6]), (x, y) => {
+      g.lineWidth = 2.2; ludzikNaLodzie(g, x, y + 10);
+      g.lineWidth = 1.3; sniezynka(g, x + 9, y - 14, 3.2); sniezynka(g, x + 15, y - 5, 2.4);
     });
   } else if (rodzaj === "snieg") {
-    g.strokeStyle = kol; g.globalAlpha = .65; g.lineWidth = 1.2;
-    punkty(12, (x, y) => {
-      for (let a = 0; a < 3; a++) { const t = a * Math.PI / 3; g.beginPath(); g.moveTo(x - 4 * Math.cos(t), y - 4 * Math.sin(t)); g.lineTo(x + 4 * Math.cos(t), y + 4 * Math.sin(t)); g.stroke(); }
+    g.lineWidth = 1.3;
+    punkty(ile([5, 10, 18]), (x, y) => sniezynka(g, x, y, 4.5));
+  } else if (rodzaj === "mroz") {
+    g.lineWidth = 1.1;
+    punkty(ile([3, 6, 10]), (x, y) => sniezynka(g, x, y, 5.5));
+  } else if (rodzaj === "deszcz") {
+    g.lineWidth = 1.4;
+    punkty(ile([10, 20, 34]), (x, y) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y + 9); g.stroke(); });
+  } else if (rodzaj === "burza") {
+    g.globalAlpha = 1; g.fillStyle = "#facc15"; g.strokeStyle = "#7c5a00"; g.lineWidth = 1;
+    punkty(ile([1, 3, 6]), (x, y) => {
+      g.beginPath(); g.moveTo(x + 4, y - 10); g.lineTo(x - 2, y + 1); g.lineTo(x + 2, y + 1); g.lineTo(x - 2, y + 11);
+      g.lineTo(x + 8, y - 2); g.lineTo(x + 3, y - 2); g.lineTo(x + 7, y - 10); g.closePath(); g.fill(); g.stroke();
     });
   } else if (rodzaj === "mgla") {
     // Przeglądarka bez filtra canvasu narysuje po prostu ostrzejsze krawędzie.
-    g.filter = "blur(2px)";
-    punkty(16, (x, y, i) => {
+    g.globalAlpha = 1; g.filter = "blur(2px)";
+    punkty(ile([8, 14, 22]), (x, y, i) => {
       const r = 8 + 9 * los(), sx = 1.8 + los();
       g.translate(x, y); g.scale(sx, 1);
       const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
-      gr.addColorStop(0, `rgba(100,116,139,${.16 + .1 * (i % 3) / 2})`); gr.addColorStop(1, "rgba(100,116,139,0)");
+      gr.addColorStop(0, `rgba(100,116,139,${(.1 + .06 * st) * (1 + (i % 3) / 4)})`); gr.addColorStop(1, "rgba(100,116,139,0)");
       g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
     });
     g.filter = "blur(.8px)";
-    g.strokeStyle = "rgba(100,116,139,.28)"; g.lineWidth = 1.6;
-    punkty(7, (x, y) => {
+    g.strokeStyle = `rgba(100,116,139,${.16 + .08 * st})`; g.lineWidth = 1.6;
+    punkty(ile([3, 5, 8]), (x, y) => {
       const dl = 24 + 30 * los();
       g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + dl / 3, y - 2.5, x + 2 * dl / 3, y + 2.5, x + dl, y); g.stroke();
     });
     g.filter = "none";
-  } else if (rodzaj === "mroz") {
-    g.strokeStyle = kol; g.globalAlpha = .55; g.lineWidth = 1.1;
-    punkty(5, (x, y) => {
-      const r = 5;
-      for (let a = 0; a < 3; a++) { const t = a * Math.PI / 3; g.beginPath(); g.moveTo(x - r * Math.cos(t), y - r * Math.sin(t)); g.lineTo(x + r * Math.cos(t), y + r * Math.sin(t)); g.stroke(); }
-    });
-  } else if (rodzaj === "wiatr") {
-    g.strokeStyle = kol; g.globalAlpha = .5; g.lineWidth = 1.3;
-    for (const y of [10, 32, 54]) wokol(() => {
-      g.beginPath(); g.moveTo(0, y);
-      for (let x = 0; x <= S; x += 2) g.lineTo(x, y + 3 * Math.sin(x / S * 4 * Math.PI));
-      g.stroke();
-    });
-  } else if (rodzaj === "lod") {
-    g.strokeStyle = kol; g.globalAlpha = .4; g.lineWidth = 1;
-    for (let i = -S; i <= S; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + S, S); g.moveTo(i + S, 0); g.lineTo(i, S); g.stroke(); }
-  } else if (rodzaj === "upal") {
-    g.strokeStyle = kol; g.globalAlpha = .45; g.lineWidth = 1.3;
-    for (const x of [10, 32, 54]) wokol(() => {
-      g.beginPath(); g.moveTo(x, 0);
-      for (let y = 0; y <= S; y += 2) g.lineTo(x + 2.5 * Math.sin(y / S * 6 * Math.PI), y);
+  } else if (rodzaj === "wiatr" || rodzaj === "upal") {
+    // Krótkie fale zamiast linii przez cały kafel: przy I stopniu pojedyncze znaki.
+    g.lineWidth = 1.3;
+    const pion = rodzaj === "upal";
+    punkty(ile([3, 6, 11]), (x, y) => {
+      g.beginPath();
+      for (let t = 0; t <= 28; t += 2) {
+        const a = t - 14, b = 3 * Math.sin(t / 28 * 2 * Math.PI);
+        pion ? (t ? g.lineTo(x + b, y + a) : g.moveTo(x + b, y + a)) : (t ? g.lineTo(x + a, y + b) : g.moveTo(x + a, y + b));
+      }
       g.stroke();
     });
   } else {
-    g.strokeStyle = kol; g.globalAlpha = .45; g.lineWidth = 1.2;
-    // Odstęp musi dzielić 64, inaczej na łączeniu kafli widać szew.
-    for (let i = -S; i <= S; i += 8) { g.beginPath(); g.moveTo(i, S); g.lineTo(i + S, 0); g.stroke(); }
+    g.lineWidth = 1.2;
+    punkty(ile([4, 8, 14]), (x, y) => { g.beginPath(); g.moveTo(x - 5, y + 5); g.lineTo(x + 5, y - 5); g.stroke(); });
   }
   return g.getImageData(0, 0, S * k, S * k);
 }
