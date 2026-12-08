@@ -104,7 +104,15 @@ const KEYS = `<div class="keys">
   <kbd>F8</kbd><span>Napraw widok, gdy przeglądarka przestała odrysowywać stronę</span></div>`;
 
 function showTree(on) { $("#tree").classList.toggle("hide", on === undefined ? undefined : !on); refreshChecks(); setTimeout(() => map.resize(), 20); }
+/* Panel szczegółów jest domyślnie wyłączony (decyzja właściciela, 12.2026):
+   zaznaczenie obiektu otwiera go tylko wtedy, gdy ktoś sam włączył panel
+   w menu Widok albo skrótem. Bez tego zaznaczenie pokazuje kartę w kafelku AI. */
 function showAside(on) {
+  if (on === true && !S.panelWlaczony) return;
+  ustawAside(on);
+}
+function przelaczPanel(on = $("#aside").classList.contains("hide")) { S.panelWlaczony = on; ustawAside(on); }
+function ustawAside(on) {
   const a = $("#aside");
   a.classList.toggle("hide", on === undefined ? undefined : !on);
   $("#grid").classList.toggle("noaside", a.classList.contains("hide"));
@@ -256,7 +264,7 @@ const ACT = {
   prywatnosc: () => modal("Polityka prywatności", politykaHtml()),
   "pamiec-usun": () => { usunPamiec(); $("#modalB").innerHTML = politykaHtml(); },
   keys: () => modal("Skróty klawiszowe", KEYS), find: openFind, clear: clearSel,
-  tree: () => showTree(), aside: () => showAside(), globe: () => setGlobe(!S.globe), teren: () => setTeren(!S.teren),
+  tree: () => showTree(), aside: () => przelaczPanel(), globe: () => setGlobe(!S.globe), teren: () => setTeren(!S.teren),
   home: () => { if (S.globe) setGlobe(false); map.easeTo({...START_WIDOK, duration: 800}); },
   world: () => { map.easeTo({center: [17, 30], zoom: 1.3, duration: 900}); },
   full: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(),
@@ -309,7 +317,7 @@ document.addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && ["f", "b", "i", "o", "s"].includes(k)) {
     e.preventDefault();
-    ({f: openFind, b: () => showTree(), i: () => showAside(), o: ACT.import, s: savePng})[k]();
+    ({f: openFind, b: () => showTree(), i: () => przelaczPanel(), o: ACT.import, s: savePng})[k]();
     return;
   }
   if (inInput) return;
@@ -344,7 +352,7 @@ function uchwytPanelu(grip, panel, zmienna, klucz, wLewo, schowaj) {
   const zapis = store.get(klucz, null);
   if (zapis) ustaw(Math.max(MIN_PANEL, zapis));
 }
-uchwytPanelu($("#grip"), $("#aside"), "--pw", "pw", true, () => showAside(false));
+uchwytPanelu($("#grip"), $("#aside"), "--pw", "pw", true, () => przelaczPanel(false));
 uchwytPanelu($("#gripL"), $("#tree"), "--tw", "tw", false, () => showTree(false));
 
 // Rozmiar okna i aplikacji w pasku stanu: zrzut ekranu od razu pokazuje,
@@ -384,7 +392,8 @@ renderTree();
 renderStatus();
 refreshChecks();
 odswiezPelnyEkran();
-if (innerWidth <= 1100) { showTree(false); showAside(false); }
+ustawAside(false);
+if (innerWidth <= 1100) showTree(false);
 // Obiekty w ruchu (pojazdy, satelity) migają wolno, żeby od razu było widać,
 // co jest na żywo. Krok co 100 ms, nie co klatkę: mapa nie przerysowuje się
 // 60 razy na sekundę. Przy „ogranicz ruch” w systemie bez migania.

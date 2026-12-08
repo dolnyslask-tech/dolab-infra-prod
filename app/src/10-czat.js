@@ -58,6 +58,7 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
 /* Tryb AI: panele schowane, czat jako pływający kafelek nad mapą. Po regułach
    wąskiego ekranu i z mocniejszym selektorem, żeby wygrywał na każdej szerokości. */
 .grid.tryb-ai{position:relative;grid-template-columns:auto minmax(0,1fr)}
+@media(min-width:1101px){.grid.tryb-ai:not(.noaside){grid-template-columns:auto minmax(0,1fr) var(--pw,380px)}}
 /* W trybie AI chowamy tylko uchwyt panelu szczegółów; panel warstw da się wysunąć. */
 .grid.tryb-ai .kraw-p{display:none}
 .grid.tryb-ai > .czat{position:absolute;left:50%;right:auto;top:auto;bottom:26px;transform:translateX(-50%);
@@ -203,12 +204,12 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
 // Tryb AI pamięta, które panele były otwarte, i przywraca je przy wyjściu:
 // to tryb chwilowy, nie zmiana układu na stałe.
 const TRYB_AI = {on: false, przed: null};
-function trybAI(on = !TRYB_AI.on) {
+function trybAI(on = !TRYB_AI.on, bezFokusu) {
   if (on === TRYB_AI.on) return;
   const g = $("#grid"), widac = id => !$(id).classList.contains("hide");
   if (on) {
-    TRYB_AI.przed = {tree: widac("#tree"), aside: widac("#aside"), czat: widac("#czat")};
-    showTree(false); showAside(false);
+    // Panele zostają tak, jak były: tryb AI dokłada kafelek, nie sprząta ekranu.
+    TRYB_AI.przed = {czat: widac("#czat")};
     g.classList.remove("z-czatem"); g.classList.add("tryb-ai");
     $("#czat").classList.remove("hide");
     if (TRYB_AI.rozmiar) rozmiarKafelka(...TRYB_AI.rozmiar);
@@ -222,7 +223,6 @@ function trybAI(on = !TRYB_AI.on) {
     cz.style.left = cz.style.top = cz.style.bottom = cz.style.width = cz.style.height = "";
     pasekCzatu(null);
     const p = TRYB_AI.przed || {};
-    showTree(p.tree !== false); _showAside(p.aside !== false);
     $("#czat").classList.toggle("hide", !p.czat);
     g.classList.toggle("z-czatem", !!p.czat);
   }
@@ -230,7 +230,7 @@ function trybAI(on = !TRYB_AI.on) {
   const ck = $("#miTrybAI .ck");
   if (ck) ck.textContent = on ? "✓" : "";
   $("#btnTrybAI")?.classList.toggle("ai-on", on);
-  if (on) { $("#czatIn").focus(); uruchomCzat(); }
+  if (on) { if (!bezFokusu) $("#czatIn").focus(); uruchomCzat(); }
   setTimeout(() => { map.resize(); const l = $("#czatL"); l.scrollTop = l.scrollHeight; }, 30);
 }
 
@@ -321,7 +321,7 @@ async function zapytajCzat() {
    z Commons „z okolicy” rzadko przedstawiają samą kamerę. */
 const _showAside = showAside;
 showAside = function (on) {
-  if (TRYB_AI.on && on === true) { odswiezKarte(); return; }
+  if (TRYB_AI.on && on === true && !S.panelWlaczony) { odswiezKarte(); return; }
   return _showAside(on);
 };
 
@@ -374,7 +374,7 @@ function odswiezKarte() {
     const b = e.target.closest("[data-k]");
     if (!b) return;
     if (b.dataset.k === "zamknij") clearSel();
-    if (b.dataset.k === "panel") { trybAI(false); _showAside(true); }
+    if (b.dataset.k === "panel") przelaczPanel(true);
   });
   // Panel przerysowuje się sam (zdjęcia, odczyty na żywo, odznaczenie):
   // karta idzie za nim.
@@ -557,3 +557,7 @@ async function uruchomCzat() {
   dymek("sys", "Czat chwilowo nie odpowiada. Włączy się sam, bez odświeżania strony.");
   sprawdzajSerwerCzatu();
 }
+
+// Domyślny układ (decyzja właściciela, 12.2026): panel warstw i tryb AI.
+// Bez fokusu w polu czatu, żeby skróty klawiszowe mapy działały od razu.
+trybAI(true, true);

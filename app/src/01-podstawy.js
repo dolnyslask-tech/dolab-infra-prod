@@ -277,5 +277,6 @@ const S = {
     pse: {state: "off", note: "", at: null},
   },
   teren: false,
+  panelWlaczony: false,
 };
 const now = () => new Date();
