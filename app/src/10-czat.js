@@ -113,7 +113,13 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
 .grid.tryb-ai > .czat .czat-uchwyt{display:flex;align-items:center;justify-content:center;width:22px;align-self:stretch;
   cursor:grab;color:var(--ink-4)}
 .grid.tryb-ai > .czat .czat-uchwyt svg{width:10px;height:16px;fill:currentColor}
-.grid.tryb-ai > .czat .czat-ai-x{display:inline-flex;flex:none}
+/* Wyjście z trybu AI: mały krzyżyk w prawym górnym rogu kafelka, nie trzeci
+   duży przycisk obok „Wyślij” (wyglądał jak część formularza). */
+.grid.tryb-ai > .czat .czat-f .czat-ai-x{display:flex;align-items:center;justify-content:center;position:absolute;
+  top:-11px;right:-11px;width:22px;height:22px;padding:0;margin:0;z-index:4;border-radius:50%;
+  background:#fff;color:var(--ink-3);border:1px solid var(--rule-2);box-shadow:0 2px 6px rgba(15,23,42,.18)}
+.grid.tryb-ai > .czat .czat-f .czat-ai-x:hover{color:var(--ink);border-color:var(--ink)}
+.grid.tryb-ai > .czat .czat-f .czat-ai-x svg{width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:2.4}
 .grid.tryb-ai > .czat.przesuniety{transform:none;bottom:auto}
 .grid.tryb-ai > .czat.ciagnie{cursor:grabbing;user-select:none;box-shadow:0 30px 70px -24px rgba(15,23,42,.6),0 2px 8px rgba(15,23,42,.1)}
 .grid.tryb-ai > .czat .czat-pasek{display:flex;align-items:center;gap:9px;max-height:0;opacity:0;overflow:hidden;
