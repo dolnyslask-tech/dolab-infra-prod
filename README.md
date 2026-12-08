@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://dolnyslask-tech.github.io/dolab-infra-prod/"><b>Otwórz mapę w przeglądarce</b></a>
+  <a href="https://mapa.dolnyslask.tech/"><b>Otwórz mapę w przeglądarce</b></a>
 </p>
 
 > [!WARNING]
@@ -32,7 +32,7 @@
 > decyzji, w których błąd ma znaczenie. Znalazłeś błąd albo masz pomysł?
 > [Napisz do nas](https://www.dolnyslask.tech/kontakt).
 
-[![Mapa infrastruktury Dolnego Śląska](.github/media/zrzut.png)](https://dolnyslask-tech.github.io/dolab-infra-prod/)
+[![Mapa infrastruktury Dolnego Śląska](.github/media/zrzut.png)](https://mapa.dolnyslask.tech/)
 
 ## Co to jest
 
