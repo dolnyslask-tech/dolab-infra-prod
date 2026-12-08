@@ -53,7 +53,7 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
 @media(max-width:1100px){
   .grid.z-czatem,.grid.z-czatem.noaside{grid-template-columns:minmax(0,1fr)}
   .grid.z-czatem > .mapcol{grid-column:1}
-  .czat{position:absolute;right:0;top:34px;bottom:30px;width:min(360px,92vw);z-index:42;box-shadow:-12px 0 30px -18px rgba(15,23,42,.4)}
+  .czat{position:absolute;right:0;top:var(--mbh,40px);bottom:30px;width:min(360px,92vw);z-index:42;box-shadow:-12px 0 30px -18px rgba(15,23,42,.4)}
 }
 /* Tryb AI: panele schowane, czat jako pływający kafelek nad mapą. Po regułach
    wąskiego ekranu i z mocniejszym selektorem, żeby wygrywał na każdej szerokości. */

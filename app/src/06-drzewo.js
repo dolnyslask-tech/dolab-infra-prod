@@ -75,7 +75,7 @@ function renderTree() {
       h.push('<div class="tlo-karty">');
       for (const it of g.items.filter(i => !i.osobno)) {
         h.push(`<label class="tlo-k${it.on ? " on" : ""}" title="${esc(it.label)}"><input type="radio" name="${g.radio}" data-l="${it.id}" ${it.on ? "checked" : ""}>
-          <span class="tlo-m" data-m="${it.id}"></span><span class="tlo-n">${esc(KROTKO_TLA[it.id] || it.label)}</span></label>`);
+          <span class="tlo-m" data-m="${it.id}"${TLA_MINI[it.id] ? ` style="background:url('${TLA_MINI[it.id]}') center/cover"` : ""}></span><span class="tlo-n">${esc(KROTKO_TLA[it.id] || it.label)}</span></label>`);
       }
       h.push("</div>");
       for (const it of g.items.filter(i => i.osobno)) {

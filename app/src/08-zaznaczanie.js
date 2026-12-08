@@ -126,7 +126,7 @@ map.on("moveend", () => { const c = map.getCenter(); pokazKoord(c.lat, c.lng); }
 // Współrzędne po polsku (przecinek dziesiętny), z odstępami zamiast ciągu znaków.
 function pokazKoord(lat, lng) {
   const f = (x, n) => x.toFixed(n).replace(".", ",");
-  $("#coord").innerHTML = `${f(lat, 4)}° N<span class="coord-s"></span>${f(lng, 4)}° E<span class="coord-s"></span><span class="coord-z">zoom ${f(map.getZoom(), 1)}</span>`;
+  $("#coord").innerHTML = `${f(lat, 4)}° N<span class="coord-s"></span>${f(lng, 4)}° E`;
 }
 
 const USER = {};
