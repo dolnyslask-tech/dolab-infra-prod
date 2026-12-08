@@ -32,7 +32,7 @@ function setTeren(on, bezPochylenia = false) {
     map.touchZoomRotate.disableRotation();
     if (map.getPitch() > 0) map.easeTo({pitch: 0, bearing: 0, duration: 700});
   }
-  saveLayers(); renderTree(); refreshChecks();
+  applyVisibility(); saveLayers(); renderTree(); refreshChecks();
 }
 
 // Kod zjawiska lodowego IMGW: "0", pusty napis i null znaczą brak zjawiska. Pole

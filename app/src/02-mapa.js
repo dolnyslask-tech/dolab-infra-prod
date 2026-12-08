@@ -208,10 +208,11 @@ function addLayers() {
   for (const b of BASEMAPS) {
     if (b.tiles) L({id: b.id, type: "raster", source: b.id, layout: {visibility: "none"}, paint: {"raster-opacity": .95}});
   }
+  L({id: "gm-fill", type: "fill", source: "gminy", paint: {"fill-color": "#ffffff", "fill-opacity": 0.92}});
+  // Cieniowanie nad białym wypełnieniem gmin, inaczej biel zakrywa góry w województwie.
   L({id: "hillshade", type: "hillshade", source: "dem", layout: {visibility: "none"},
      paint: {"hillshade-exaggeration": .45, "hillshade-shadow-color": "#4a5568", "hillshade-accent-color": "#6b7f99",
              "hillshade-highlight-color": "#ffffff"}});
-  L({id: "gm-fill", type: "fill", source: "gminy", paint: {"fill-color": "#ffffff", "fill-opacity": 0.92}});
   L({id: "b-g", type: "line", source: "gminy", paint: {"line-color": "#cbd5e1", "line-width": W([6, .3, 10, .9, 13, 1.4])}});
 
   // Obszarem ostrzeżenia jest powiat, ale rysujemy go wielobokami gmin, bo tylko
@@ -435,7 +436,9 @@ function applyVisibility() {
   // Na zdjęciu lotniczym wypełnienie gmin musi zniknąć, inaczej zakrywa zdjęcie.
   const b = BASEMAPS.find(b => b.tiles && ITEMS[b.id]?.on);
   if (map.getLayer("gm-fill")) {
-    ustawFarbe("gm-fill", "fill-opacity", b ? (b.ciemny ? 0 : .3) : .92);
+    // Przy rzeźbie terenu biel słabsza: wypełnienie drapowane na teren potrafi chwilę
+    // rozjeżdżać się z obrysem, a mocna biel to uwypukla.
+    ustawFarbe("gm-fill", "fill-opacity", b ? (b.ciemny ? 0 : .3) : (S.teren ? .45 : .92));
     ustawFarbe("b-g", "line-color", b && b.ciemny ? "#f8fafc" : "#cbd5e1");
     ustawFarbe("b-g", "line-opacity", b && b.ciemny ? .45 : 1);
     ustawFarbe("land", "fill-opacity", b ? 0 : 1);
