@@ -183,7 +183,7 @@ function renderPresety() {
     // Podłużny pasek z krajobrazem (BANERY w 05a-banery.js, bez obrazu gradient z CSS).
     const tlo = typeof BANERY !== "undefined" && BANERY[p.id] ? ` style="--baner:url('${BANERY[p.id]}')"` : "";
     return `<button class="pre${ten ? " on" : ""}" data-preset="${p.id}" title="${esc(p.opis)}"${tlo}>
-      <span class="pre-t">${esc(p.label)}</span><span class="pre-o">${esc(p.krotko || "")}</span></button>`;
+      <span class="pre-t">${esc(p.label)}</span></button>`;
   }).join("");
 }
 $("#presety")?.addEventListener("click", e => {

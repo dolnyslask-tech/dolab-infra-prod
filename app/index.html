@@ -59,6 +59,7 @@ __APP_CSS__
   <div class="grid" id="grid">
     <nav class="tree" id="tree">
       <div class="grip grip-l" id="gripL" title="Przeciągnij, aby zmienić szerokość (do zera chowa panel)"></div>
+      <button class="icon-x panel-x" data-act="tree" title="Schowaj panel warstw (Ctrl+B)"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
       <div class="tree-scroll" id="treeScroll">
       <div class="pre-h">Widoki</div>
       <div class="presety" id="presety"></div>
@@ -66,7 +67,6 @@ __APP_CSS__
         <div class="tree-h-r">
           <button class="lnkbtn" data-act="layers-all" title="Zaznacz wszystkie warstwy">Wszystko</button>
           <button class="lnkbtn" data-act="layers-none" title="Odznacz wszystkie warstwy">Nic</button>
-          <button class="icon-x" data-act="tree" title="Schowaj (Ctrl+B)"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
         </div></div>
       <div class="tree-b" id="treeBody"></div>
       </div>
@@ -90,7 +90,7 @@ __APP_CSS__
 
     <aside id="aside">
       <div class="grip" id="grip"></div>
-      <button class="icon-x aside-x" data-act="aside" title="Schowaj panel (Ctrl+I)"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+      <button class="icon-x aside-x panel-x" data-act="aside" title="Schowaj panel (Ctrl+I)"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
       <div class="aside-in">
         <div class="p-head" id="phead"></div>
         <div class="p-body" id="pbody"></div>

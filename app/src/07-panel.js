@@ -418,10 +418,9 @@ async function wstawOdczyt(sel, co) {
 }
 
 function renderPanelStart() {
-  const logo = $(".mb-logo")?.src || "";
-  $("#phead").innerHTML = `<div class="p-kind">Mapa infrastruktury · wersja beta</div>
-    <div class="p-dolab">${logo ? `<img class="p-logo" src="${logo}" alt="">` : ""}
-      <div class="p-title">Dolnośląskie Laboratorium<br>Nowych Technologii</div></div>`;
+  // Bez nagłówka z marką: panel startowy zaczyna się od „Na mapie”, a sam
+  // krzyżyk zostaje w rogu (jak w panelu warstw). Marka jest w menu i stopce.
+  $("#phead").innerHTML = "";
   const grupy = TREE.filter(g => g.id !== "podklad" && g.id !== "kosmos" && g.id !== "user").map(g => {
     const on = g.items.filter(it => it.on && !it.raster && !it.teren);
     if (!on.length) return "";
