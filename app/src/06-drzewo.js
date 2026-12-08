@@ -1,4 +1,4 @@
-const openGroups = new Set(store.get("open", ["podklad", "transport", "pogoda", "drogi", "kolej", "woda", "przeprawy", "lotnictwo", "granice", "kosmos"]));
+const openGroups = new Set(store.get("open", ["podklad", "transport", "pomiary", "pogoda", "drogi", "kolej", "woda", "przeprawy", "lotnictwo", "granice", "kosmos"]));
 function countFor(it) {
   if (it.pojazd) {
     const n = motisDane.filter(p => p.w === it.id).length;

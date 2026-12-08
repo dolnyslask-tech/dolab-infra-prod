@@ -10,7 +10,8 @@ const store = {
   set(k, v) { try { localStorage.setItem("infra:" + k, JSON.stringify(v)); } catch (e) {} },
 };
 
-const HOME = [[14.80, 50.08], [17.86, 51.83]];
+// Widok startowy (i przycisk domku): stały kadr na region, z góry, z rzeźbą terenu.
+const START_WIDOK = {center: [16.6421, 50.9172], zoom: 7.9, pitch: 0, bearing: 0};
 const GMINY = {};
 for (const f of D.layers.gminy.features) GMINY[f.properties.teryt] = f.properties;
 
@@ -102,7 +103,7 @@ const TREE = [
   {id: "podklad", label: "Podkład", radio: "base", items: BASEMAPS.map((b, i) => (
     {id: b.id, label: b.label, sw: [null, null], on: i === 0, base: b}
   )).concat([
-    {id: "b-teren", label: "Rzeźba terenu 3D", sw: ["ar", "#a08a5b"], on: false, teren: true, osobno: true},
+    {id: "b-teren", label: "Rzeźba terenu 3D", sw: ["ar", "#a08a5b"], on: true, teren: true, osobno: true},
   ])},
   {id: "transport", label: "Transport na żywo", live: true, items: Object.entries(POJAZDY).map(([id, v]) => (
     {id, label: v.label, sw: ["pt", v.color], on: false, live: "motis", pojazd: id}
@@ -247,7 +248,7 @@ const ZESTAW_STARTOWY = Object.values(ITEMS).filter(it => it.on && !it.base && !
 
 // Zmiana zestawu startowego nie dotrze do kogoś, kto ma stan w localStorage.
 // Podbicie WERSJA_WARSTW jednorazowo odrzuca zapamiętany stan.
-const WERSJA_WARSTW = 4;
+const WERSJA_WARSTW = 5;
 const saved = store.get("layersV", 0) === WERSJA_WARSTW ? store.get("layers", null) : null;
 if (saved) for (const id in saved) if (ITEMS[id]) ITEMS[id].on = saved[id];
 // Źródła wyłączone przy budowie znikają z drzewa (pusta pozycja wyglądałaby

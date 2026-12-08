@@ -257,7 +257,7 @@ const ACT = {
   "pamiec-usun": () => { usunPamiec(); $("#modalB").innerHTML = politykaHtml(); },
   keys: () => modal("Skróty klawiszowe", KEYS), find: openFind, clear: clearSel,
   tree: () => showTree(), aside: () => showAside(), globe: () => setGlobe(!S.globe), teren: () => setTeren(!S.teren),
-  home: () => { if (S.globe) setGlobe(false); map.fitBounds(HOME, {padding: 30}); },
+  home: () => { if (S.globe) setGlobe(false); map.easeTo({...START_WIDOK, duration: 800}); },
   world: () => { map.easeTo({center: [17, 30], zoom: 1.3, duration: 900}); },
   full: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(),
   // Dwie osobne pozycje w menu Widok: wejście i wyjście widać zawsze,
@@ -412,7 +412,7 @@ map.on("load", async () => {
   ensureSatGroups();
   if (ITEMS["w-radar"].on) loadRadar();
   for (const id in ZYWE) if (ITEMS[id].on) ZYWE[id].on();
-  if (ITEMS["b-teren"].on) setTeren(true);
+  if (ITEMS["b-teren"].on) setTeren(true, true);   // na starcie bez pochylania: widok z góry
   loadMotis(true);
   renderTree();
   setInterval(() => { if (!document.hidden) tickSats(); }, 250);

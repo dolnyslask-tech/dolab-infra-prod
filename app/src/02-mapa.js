@@ -10,8 +10,7 @@ const style = {
 const map = new maplibregl.Map({
   container: "map",
   style,
-  bounds: HOME,
-  fitBoundsOptions: {padding: 30},
+  ...START_WIDOK,
   attributionControl: false,
   maxPitch: 60,
   dragRotate: false,

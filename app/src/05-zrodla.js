@@ -18,7 +18,7 @@ async function loadRadar() {
 }
 
 // Przy globie teren jest wyłączany: MapLibre nie łączy obu trybów.
-function setTeren(on) {
+function setTeren(on, bezPochylenia = false) {
   S.teren = on;
   ITEMS["b-teren"].on = on;
   map.setLayoutProperty("hillshade", "visibility", on ? "visible" : "none");
@@ -26,7 +26,7 @@ function setTeren(on) {
   if (on) {
     map.dragRotate.enable();
     map.touchZoomRotate.enableRotation();
-    if (map.getPitch() < 10) map.easeTo({pitch: 55, duration: 900});
+    if (!bezPochylenia && map.getPitch() < 10) map.easeTo({pitch: 55, duration: 900});
   } else {
     map.dragRotate.disable();
     map.touchZoomRotate.disableRotation();
