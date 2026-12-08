@@ -58,7 +58,8 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
 /* Tryb AI: panele schowane, czat jako pływający kafelek nad mapą. Po regułach
    wąskiego ekranu i z mocniejszym selektorem, żeby wygrywał na każdej szerokości. */
 .grid.tryb-ai{position:relative;grid-template-columns:auto minmax(0,1fr)}
-.grid.tryb-ai .kraw{display:none}
+/* W trybie AI chowamy tylko uchwyt panelu szczegółów; panel warstw da się wysunąć. */
+.grid.tryb-ai .kraw-p{display:none}
 .grid.tryb-ai > .czat{position:absolute;left:50%;right:auto;top:auto;bottom:26px;transform:translateX(-50%);
   width:min(680px,calc(100% - 32px));max-height:min(62vh,600px);z-index:45;border:1px solid var(--rule-2);
   border-radius:18px;box-shadow:0 24px 60px -24px rgba(15,23,42,.5),0 2px 8px rgba(15,23,42,.08);overflow:hidden}
