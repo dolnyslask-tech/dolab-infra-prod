@@ -133,7 +133,11 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
 .czat-pasek.info .czat-krec{display:none}
 @media(prefers-reduced-motion:reduce){.czat-krec{animation-duration:2.4s}}
 .mapctl .ai-on{background:var(--ink);color:#fff}
-@media(max-width:1100px){.grid.tryb-ai{grid-template-columns:minmax(0,1fr)}.grid.tryb-ai > .mapcol{grid-column:1}}`;
+/* Do 1100 px drzewo leży nad mapą z top:34px/bottom:30px liczonymi od okna (pod menu,
+   nad stopką). W trybie AI siatka ma position:relative (dla kafelka), więc te same
+   odstępy liczyły się od siatki i nad oraz pod panelem prześwitywała mapa. */
+@media(max-width:1100px){.grid.tryb-ai{grid-template-columns:minmax(0,1fr)}.grid.tryb-ai > .mapcol{grid-column:1}
+  .grid.tryb-ai > .tree{top:0;bottom:0}}`;
   document.head.appendChild(s);
 })();
 
