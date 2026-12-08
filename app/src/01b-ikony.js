@@ -370,9 +370,22 @@ const rodzajZjawiska = nazwa => Object.keys(ZJAWISKA).find(k => ZJAWISKA[k].re?.
 // Kafel powtarzany bez szwu: każdy kształt rysujemy też przesunięty o ±S w obu
 // osiach, więc to, co wystaje za krawędź, wraca z drugiej strony.
 const WZOR_PX = 64;
-function obrazWzoru(rodzaj) {
-  const id = "wz:" + rodzaj;
+/* MapLibre rysuje wzór w skali kafla: między pełnymi poziomami zoomu rośnie do 2×,
+   a na pełnym poziomie skacze z powrotem. Każdy ułamek zoomu (kubek) dostaje więc
+   ten sam obraz z innym pixelRatio, dobranym tak, żeby na ekranie wzór miał stały,
+   średni rozmiar (√2 × WZOR_PX). Zmianę kubka obsługuje map.on("zoom") w 02-mapa.js. */
+const WZOR_KUBKI = 8;
+const kubekWzoru = () => Math.min(WZOR_KUBKI - 1, Math.floor((map.getZoom() % 1) * WZOR_KUBKI));
+const WZOR_DANE = new Map();
+function obrazWzoru(rodzaj, kubek = kubekWzoru()) {
+  const id = `wz:${rodzaj}:${kubek}`;
   if (map.hasImage(id)) return id;
+  const pr = 2 * 2 ** ((kubek + .5) / WZOR_KUBKI) / Math.SQRT2;
+  if (!WZOR_DANE.has(rodzaj)) WZOR_DANE.set(rodzaj, rysujWzor(rodzaj));
+  map.addImage(id, WZOR_DANE.get(rodzaj), {pixelRatio: pr});
+  return id;
+}
+function rysujWzor(rodzaj) {
   // Mgła i opady na większym kaflu: na 64 px powtórzenie widać gołym okiem.
   const zOpadem = ["burza", "deszcz", "snieg"].includes(rodzaj);
   const S = rodzaj === "mgla" || zOpadem ? 2 * WZOR_PX : WZOR_PX, k = 2, c = document.createElement("canvas");
@@ -443,6 +456,5 @@ function obrazWzoru(rodzaj) {
     // Odstęp musi dzielić 64, inaczej na łączeniu kafli widać szew.
     for (let i = -S; i <= S; i += 8) { g.beginPath(); g.moveTo(i, S); g.lineTo(i + S, 0); g.stroke(); }
   }
-  map.addImage(id, g.getImageData(0, 0, S * k, S * k), {pixelRatio: k});
-  return id;
+  return g.getImageData(0, 0, S * k, S * k);
 }

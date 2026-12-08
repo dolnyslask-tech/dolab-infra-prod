@@ -222,7 +222,8 @@ function addLayers() {
   L({id: "w-ost", type: "fill", source: "ostrzezenia", layout: {visibility: "none"},
      paint: {"fill-color": zjMatch(k => ZJAWISKA[k].kolor), "fill-opacity": .1}});
   L({id: "w-ost-w", type: "fill", source: "ostrzezenia", layout: {visibility: "none"},
-     paint: {"fill-pattern": zjMatch(obrazWzoru), "fill-opacity": .95}});
+     paint: {"fill-pattern": zjMatch(k => obrazWzoru(k)), "fill-opacity": .95}});
+  wzorOstrzezen = kb => zjMatch(k => obrazWzoru(k, kb));
   // Obwódka biegnie wokół każdej gminy, więc cienka i półprzezroczysta, inaczej rysuje siatkę.
   L({id: "w-ost-l", type: "line", source: "ostrzezenia", layout: {visibility: "none"},
      paint: {"line-color": OSTRZ_KOLOR, "line-width": W([6, .6, 10, 1.2]), "line-opacity": .55}});
@@ -530,6 +531,15 @@ function updatePlaces() {
   }
 }
 map.on("moveend", updatePlaces);
+// Stały rozmiar kratki ostrzeżeń przy zoomie (patrz WZOR_KUBKI w 01b-ikony.js).
+let wzorOstrzezen = null, kubekOstrz = null;
+map.on("zoom", () => {
+  if (!wzorOstrzezen || !map.getLayer("w-ost-w")) return;
+  const kb = kubekWzoru();
+  if (kb === kubekOstrz) return;
+  kubekOstrz = kb;
+  map.setPaintProperty("w-ost-w", "fill-pattern", wzorOstrzezen(kb));
+});
 
 function nearestPlace(lon, lat) {
   let best = null, bd = 1e9;
