@@ -89,6 +89,7 @@ const PAMIEC = [
   ["layers, layersV", "które warstwy są włączone"],
   ["open", "które grupy w drzewie są rozwinięte"],
   ["pw, tw", "szerokość paneli"],
+  ["zgoda", "że komunikat o prywatności został przyjęty (wersja i data), żeby nie pokazywać go przy każdej wizycie"],
   ["tle:*", "kopia orbit satelitów (do 2 h), żeby nie pytać CelesTrak przy każdym otwarciu"],
   ["tle-blokada:*", "przerwa w pytaniu CelesTrak po jego odmowie, zgodnie z zasadami dostawcy"],
 ];
