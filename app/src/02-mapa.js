@@ -236,7 +236,7 @@ function addLayers() {
      paint: {"line-color": "#1c1917", "line-width": W([6, 5.5, 10, 9, 14, 12]), "line-opacity": 0}});
   L({id: "woj", type: "line", source: "woj-obrys", layout: {"line-join": "round"},
      paint: {"line-color": C.border, "line-width": W([6, 2.2, 10, 3.6, 14, 5]), "line-opacity": .9,
-       "line-dasharray": [4, 2, 1, 2]}});
+       "line-dasharray": [5, 1.2, 1.2, 1.2]}});
 
   // Akweny pod liniami cieków: linia rzeki ma biec po środku swojej powierzchni.
   for (const [id, col, op] of [["w-je", C.jezioro, .55], ["w-zb", C.zbiornik_w, .65], ["w-st", C.staw, .5]]) {
@@ -259,7 +259,7 @@ function addLayers() {
   L({id: "x-ko-l", type: "line", source: "kopalnie", filter: ["!=", ["geometry-type"], "Point"],
      paint: {"line-color": C.kopalnia, "line-width": W([7, .6, 13, 1.8])}});
 
-  L({id: "b-l", type: "line", source: "granica", paint: {"line-color": C.border, "line-width": W([6, 1.4, 10, 2.6]), "line-dasharray": [4, 2, 1, 2]}});
+  L({id: "b-l", type: "line", source: "granica", paint: {"line-color": C.border, "line-width": W([6, 1.4, 10, 2.6]), "line-dasharray": [5, 1.2, 1.2, 1.2]}});
 
   const rail = (id, col, w, dash) => L({id, type: "line", source: "kolej", filter: ITEMS[id].filter,
     layout: {"line-join": "round"},
@@ -447,10 +447,15 @@ function applyVisibility() {
     ustawFarbe("b-g", "line-opacity", b && b.ciemny ? .45 : 1);
     ustawFarbe("land", "fill-opacity", b ? 0 : 1);
     const kd = !!(b && b.obrysKD);
-    ustawFarbe("woj", "line-color", kd ? C.kd : "#0f172a");
-    ustawFarbe("woj", "line-width", kd ? W([6, 3, 10, 5, 14, 7]) : W([6, 2.2, 10, 3.6, 14, 5]));
-    ustawFarbe("woj", "line-opacity", kd ? 1 : .9);
-    ustawFarbe("woj-c", "line-opacity", kd ? .6 : 0);
+    // Obrys województwa ma być wyraźny na każdym podkładzie (prośba właściciela, 12.2026):
+    // grubsza linia i otoczka, biała na jasnej mapie, ciemna na zdjęciach. Otoczka
+    // odcina obrys od dróg i rzek, które biegną tuż obok granicy.
+    ustawFarbe("woj", "line-color", kd ? C.kd : "#0B0B0B");
+    ustawFarbe("woj", "line-width", kd ? W([6, 4.2, 10, 6.5, 14, 9]) : W([6, 3.6, 10, 5.5, 14, 7.5]));
+    ustawFarbe("woj", "line-opacity", 1);
+    ustawFarbe("woj-c", "line-color", kd ? "#1c1917" : "#ffffff");
+    ustawFarbe("woj-c", "line-width", kd ? W([6, 7.5, 10, 11, 14, 15]) : W([6, 7, 10, 10, 14, 13]));
+    ustawFarbe("woj-c", "line-opacity", kd ? .75 : .95);
   }
 }
 const INTERACTIVE = () => Object.values(ITEMS).filter(it => it.on && !it.base && !it.teren && !it.raster)
