@@ -392,8 +392,8 @@ renderTree();
 renderStatus();
 refreshChecks();
 odswiezPelnyEkran();
+// Panel warstw widoczny na starcie na każdej szerokości (decyzja właściciela, 12.2026).
 ustawAside(false);
-if (innerWidth <= 1100) showTree(false);
 // Obiekty w ruchu (pojazdy, satelity) migają wolno, żeby od razu było widać,
 // co jest na żywo. Krok co 100 ms, nie co klatkę: mapa nie przerysowuje się
 // 60 razy na sekundę. Przy „ogranicz ruch” w systemie bez migania.

@@ -64,10 +64,14 @@ const BASEMAPS = [
    tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg"],
    attr: atr("eox")},
   {id: "b-nasa", label: "Zdjęcie satelitarne z wczoraj", max: 9, ciemny: true, obrysKD: true,
-   tiles: [`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/${GIBS_DATE}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`],
+   // NOAA-20, nie Suomi NPP: dostarczanie danych Suomi NPP skończyło się 2.11.2026,
+   // więc warstwa SNPP od tego dnia zwraca puste kafle.
+   tiles: [`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${GIBS_DATE}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`],
    attr: atr("gibs")},
   {id: "b-noc", label: "Światła miast nocą", max: 8, ciemny: true, obrysKD: true,
-   tiles: [`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_DayNightBand_At_Sensor_Radiance/default/${GIBS_DATE}/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png`],
+   // Kompozyt Black Marble zamiast nocnego przelotu z danego dnia: pojedyncza noc
+   // nad Polską to zwykle chmury i szum, a Suomi NPP od 2.11.2026 nie nadaje.
+   tiles: ["https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png"],
    attr: atr("gibs")},
   {id: "b-topo", label: "OpenTopoMap (turystyczna)", max: 16, obrysKD: true,
    tiles: ["https://a.tile.opentopomap.org/{z}/{x}/{y}.png", "https://b.tile.opentopomap.org/{z}/{x}/{y}.png"],

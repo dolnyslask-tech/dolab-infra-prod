@@ -138,7 +138,10 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
    nad stopką). W trybie AI siatka ma position:relative (dla kafelka), więc te same
    odstępy liczyły się od siatki i nad oraz pod panelem prześwitywała mapa. */
 @media(max-width:1100px){.grid.tryb-ai{grid-template-columns:minmax(0,1fr)}.grid.tryb-ai > .mapcol{grid-column:1}
-  .grid.tryb-ai > .tree{top:0;bottom:0}}`;
+  .grid.tryb-ai > .tree{top:0;bottom:0}
+  /* Panel warstw jest tu nakładką, więc kafelek centrujemy w odkrytej części mapy. */
+  .grid.tryb-ai:has(> .tree:not(.hide)) > .czat:not(.przesuniety){left:calc(50% + var(--tw,250px) / 2);
+    width:min(560px,calc(100% - var(--tw,250px) - 32px))}}`;
   document.head.appendChild(s);
 })();
 
