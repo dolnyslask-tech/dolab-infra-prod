@@ -110,6 +110,19 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
 .grid.tryb-ai > .czat .czat-h,.grid.tryb-ai > .czat .czat-l,.grid.tryb-ai > .czat .czat-pisze,
 .grid.tryb-ai > .czat .czat-k{display:none}
 .grid.tryb-ai > .czat .czat-f{border-top:0;padding:10px 10px 10px 6px}
+/* Podpowiedź przy wejściu: tylko w trybie AI, znika po pierwszej wiadomości,
+   po zamknięciu i gdy kafelek pokazuje kartę obiektu. Bez zapamiętywania między
+   wizytami, bo aplikacja nie używa localStorage (działa z file://). */
+.czat-pow{display:none}
+.grid.tryb-ai > .czat:not(.z-karta):not(.bez-pow) .czat-pow{display:block;position:relative;margin:0 0 10px 16px;
+  padding:10px 30px 10px 12px;background:var(--paper-2,#f6f6f4);border-radius:10px;font-size:12.5px;line-height:1.45;color:var(--ink-2,#333)}
+.czat-pow b{color:var(--ink)}
+.czat-pow-p{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.czat-f .czat-pow-p button{background:#fff;color:var(--ink);border:1px solid var(--rule-2);border-radius:999px;padding:5px 10px;font:500 12px inherit;font-family:inherit}
+.czat-f .czat-pow-p button:hover{border-color:var(--ink);background:#FABC06}
+.czat-f .czat-pow-x{position:absolute;top:6px;right:6px;background:none;color:var(--ink-4);padding:4px;border-radius:6px}
+.czat-f .czat-pow-x:hover{background:none;color:var(--ink)}
+.czat-pow-x svg{width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:2.4;display:block}
 .grid.tryb-ai > .czat form{align-items:center}
 .grid.tryb-ai > .czat textarea{font-size:14px;padding:10px 12px;touch-action:auto}
 .grid.tryb-ai > .czat .czat-uchwyt{display:flex;align-items:center;justify-content:center;width:22px;align-self:stretch;
@@ -161,6 +174,11 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
     <div class="czat-karta" id="czatKarta"></div>
     ${["n", "s", "e", "w", "ne", "nw", "se", "sw"].map(r => `<span class="czat-rozm" data-r="${r}"></span>`).join("")}
     <div class="czat-f">
+      <div class="czat-pow" id="czatPow">
+        <button type="button" class="czat-pow-x" id="czatPowX" title="Ukryj podpowiedź"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+        <b>Cześć, tu Steve.</b> Napisz zwykłymi słowami, co chcesz zobaczyć, a włączę albo wyłączę odpowiednie warstwy mapy. Kliknięty obiekt pokażę tutaj jako kartę. Na przykład:
+        <div class="czat-pow-p"><button type="button" data-p="Pokaż kamery i ostrzeżenia pogodowe">Pokaż kamery i ostrzeżenia pogodowe</button><button type="button" data-p="Zostaw tylko kolej">Zostaw tylko kolej</button><button type="button" data-p="Gdzie są wodowskazy na rzekach?">Gdzie są wodowskazy na rzekach?</button><button type="button" data-p="Włącz linie wysokiego napięcia i elektrownie">Włącz linie wysokiego napięcia i elektrownie</button></div>
+      </div>
       <form id="czatForm"><span class="czat-uchwyt" id="czatUchwyt" title="Przeciągnij, aby przesunąć"><svg viewBox="0 0 10 16"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></span><textarea id="czatIn" rows="1" placeholder="Napisz, co pokazać…"></textarea>
         <button type="submit" id="czatWyslij">Wyślij</button>
         <button type="button" class="icon-x czat-ai-x" id="czatAiX" title="Wyjdź z trybu AI (Ctrl+K)"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></form>
@@ -193,6 +211,13 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
   $("#czatX").addEventListener("click", () => TRYB_AI.on ? trybAI(false) : pokazCzat(false));
   $("#czatForm").addEventListener("submit", e => { e.preventDefault(); wyslijCzat(); });
   $("#czatAiX").addEventListener("click", () => trybAI(false));
+  $("#czatPowX").addEventListener("click", () => $("#czat").classList.add("bez-pow"));
+  $("#czatPow").addEventListener("click", e => {
+    const b = e.target.closest("[data-p]");
+    if (!b) return;
+    $("#czatIn").value = b.dataset.p;
+    wyslijCzat();
+  });
   const pole = $("#czatIn");
   pole.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); wyslijCzat(); } });
   pole.addEventListener("input", () => { pole.style.height = "auto"; pole.style.height = Math.min(pole.scrollHeight, 120) + "px"; });
@@ -481,6 +506,7 @@ async function wyslijCzat() {
   if (!tekst || CZAT.zajety) return;
   if (CZAT.stan !== "ok") { dymek("sys", "Czat chwilowo nie odpowiada, wiadomość czeka w polu. Spróbuj za chwilę."); return; }
   pole.value = ""; pole.style.height = "auto";
+  $("#czat").classList.add("bez-pow");
   dymek("ja", tekst);
   CZAT.wiadomosci.push({role: "user", content: [{type: "text", text: tekst}, {type: "text", text: stanMapyCzatu()}]});
   CZAT.zajety = true; stanCzatu("ok"); $("#czatPisze").hidden = false;
