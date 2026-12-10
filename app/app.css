@@ -739,3 +739,7 @@ table.lic.prv code,.modal-b p code{font-family:var(--mono);font-size:11px}
 .tnode>button .tc{flex:none;margin-left:auto;padding-left:6px}
 /* Szczegóły z banera prywatności otwierają się nad nim. */
 .scrim.on{z-index:10000}
+
+/* Pełny ekran przy mapie: ikona „rozwiń” albo „zwiń” zależnie od stanu. */
+#btnFull .fs-wyj,#btnFull.on .fs-wej{display:none}
+#btnFull.on .fs-wyj{display:inline}

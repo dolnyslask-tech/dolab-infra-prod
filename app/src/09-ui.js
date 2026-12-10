@@ -385,7 +385,14 @@ function odswiezPelnyEkran() {
   $("#miFullOn").disabled = pelny;
   $("#miFullOff").disabled = !pelny;
   if (!document.documentElement.requestFullscreen) $("#miFullOn").disabled = true;
+  // Przycisk przy mapie: to samo kliknięcie wchodzi i wychodzi; ikona i podświetlenie
+  // pokazują stan. Bez API pełnego ekranu (Safari na iPhonie) przycisk znika.
+  const b = $("#btnFull");
+  b.classList.toggle("on", pelny);
+  b.title = pelny ? "Wyjdź z pełnego ekranu (Esc)" : "Pełny ekran (F11)";
+  b.hidden = !document.documentElement.requestFullscreen;
 }
+odswiezPelnyEkran();
 document.addEventListener("fullscreenchange", odswiezPelnyEkran);
 
 renderTree();
