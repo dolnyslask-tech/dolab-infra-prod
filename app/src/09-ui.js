@@ -426,10 +426,20 @@ map.on("load", async () => {
   updatePeaks();
   renderPanel();
   ensureSatGroups();
-  if (ITEMS["w-radar"].on) loadRadar();
-  for (const id in ZYWE) if (ITEMS[id].on) ZYWE[id].on();
-  if (ITEMS["b-teren"].on) setTeren(true, true);   // na starcie bez pochylania: widok z góry
-  loadMotis(true);
+  // Bez pamięci podręcznej (okno incognito, pierwsza wizyta) wszystko naraz:
+  // kafle podkładu, model terenu, radar i dane na żywo zatykały pierwsze sekundy.
+  // Najcięższe rzeczy ruszają dopiero, gdy podkład się dorysuje (albo po 4 s).
+  const poStarcie = fn => {
+    let ruszylo = false;
+    const rusz = () => { if (!ruszylo) { ruszylo = true; fn(); } };
+    map.once("idle", rusz); setTimeout(rusz, 4000);
+  };
+  poStarcie(() => {
+    if (ITEMS["b-teren"].on) setTeren(true, true);   // na starcie bez pochylania: widok z góry
+    if (ITEMS["w-radar"].on) loadRadar();
+    for (const id in ZYWE) if (ITEMS[id].on) ZYWE[id].on();
+    loadMotis(true);
+  });
   renderTree();
   setInterval(() => { if (!document.hidden) tickSats(); }, 250);
   // Bez odpytywania w karcie w tle: Transitous prosi o oszczędność, a każda

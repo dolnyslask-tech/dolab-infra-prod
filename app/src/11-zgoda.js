@@ -12,7 +12,9 @@ const ZGODA_WERSJA = 1;
 (function stylZgody() {
   const s = document.createElement("style");
   s.textContent = `
-.zg-tlo{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);z-index:9998}
+/* Bez rozmycia tła: rozmycie nad żywą mapą WebGL liczy się od nowa przy każdej klatce
+   i przy pierwszym wejściu (wtedy widać baner) wyraźnie zacinało stronę. */
+.zg-tlo{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9998}
 .zg{position:fixed;bottom:clamp(12px,3vw,24px);left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 24px));
   max-height:calc(100vh - 32px);overflow-y:auto;box-sizing:border-box;background:#111;border:1px solid #2b2b2b;border-radius:18px;
   padding:clamp(18px,3vw,26px);color:#fff;box-shadow:0 24px 50px -10px rgba(0,0,0,.9);z-index:9999;font-family:var(--sans)}
