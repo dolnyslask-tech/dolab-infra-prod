@@ -68,7 +68,7 @@ const IK = {
   "e-st1": {ik: "stacja-elektroenergetyczna", s: 1.05},
   "e-st": {ik: "stacja-elektroenergetyczna", s: .75},
   "e-ma": {ik: "maszt-telekomunikacyjny", s: .85},
-  "e-sl": {ik: "sluza-jaz"},
+  "e-sl": {ik: "sluza-jaz", kol: "#0369A1"},   // woda, nie energetyka: niebieski na prośbę właściciela
   "e-oc": {ik: {pole: "kat", mapa: {wodociag: "wieza-cisnien"}, dom: "oczyszczalnia-sciekow"}},
 
   "x-ko-p": {ik: "kopalnia-odkrywkowa", s: 1.1},

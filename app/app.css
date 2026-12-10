@@ -743,3 +743,21 @@ table.lic.prv code,.modal-b p code{font-family:var(--mono);font-size:11px}
 /* Pełny ekran przy mapie: ikona „rozwiń” albo „zwiń” zależnie od stanu. */
 #btnFull .fs-wyj,#btnFull.on .fs-wej{display:none}
 #btnFull.on .fs-wyj{display:inline}
+
+/* Szkielety na czas wczytywania 20 MB pliku: HTML z nimi rysuje się, zanim ruszy
+   skrypt. renderPresety i renderTree podmieniają je na prawdziwą zawartość, a mapa
+   zdejmuje swój szkielet klasą mapa-gotowa na body. */
+.szk{background:linear-gradient(90deg,#eceef1 0%,#f6f7f9 40%,#eceef1 80%);background-size:300% 100%;
+  animation:szk 1.4s ease-in-out infinite;border-radius:8px}
+@keyframes szk{0%{background-position:100% 0}100%{background-position:0 0}}
+.szk-pre{height:34px;margin:0 0 7px}
+.szk-tla{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 12px 14px}
+.szk-tlo{height:44px}
+.szk-w{height:14px;margin:0 12px 12px 34px;border-radius:5px}
+body:not(.mapa-gotowa) .coord{visibility:hidden}
+body:not(.mapa-gotowa) #map{background:#f3f4f6}
+body:not(.mapa-gotowa) #map::after{content:"Wczytuję mapę…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font:600 13px var(--sans);color:var(--ink-3);letter-spacing:.02em;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%) #eef0f2;background-size:250% 100%;
+  animation:szk 1.6s ease-in-out infinite;z-index:1}
+@media (prefers-reduced-motion:reduce){.szk,body:not(.mapa-gotowa) #map::after{animation:none}}

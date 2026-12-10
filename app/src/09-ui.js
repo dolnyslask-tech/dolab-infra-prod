@@ -462,4 +462,5 @@ map.on("load", async () => {
   setInterval(() => naprawWidok(), 2000);
 
   window.__ready = true;
+  document.body.classList.add("mapa-gotowa");
 });
