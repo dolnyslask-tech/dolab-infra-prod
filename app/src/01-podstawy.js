@@ -45,7 +45,7 @@ const C = {
   stPog: "#0284c7", stWod: "#0e7490", stPow: "#65a30d", stDro: "#a16207",
   stInna: "#94a3b8", tablica: "#475569", kameraOsm: "#881337", kameraGora: "#be123c",
   kameraAirmax: "#be123c", kameraLubin: "#881337",
-  kameraZtv: "#be123c", kameraDev: "#be123c",
+  kameraZtv: "#be123c", kameraDev: "#be123c", kameraInna: "#be123c",
   szczyt: "#4a3f2a", szczytInny: "#9a8a66",
 };
 // Każdy podkład musi wysyłać Access-Control-Allow-Origin, inaczej WebGL nie
@@ -121,6 +121,9 @@ const TREE = [
     {id: "c-a", label: "Kamery AirMAX", sw: ["pt", C.kameraAirmax], on: false, src: "kamery", filter: ["==", ["get", "zr"], "airmax"]},
     {id: "c-z", label: "Kamery Zachodniej TV", sw: ["pt", C.kameraZtv], on: false, src: "kamery", filter: ["==", ["get", "zr"], "zachodnia"]},
     {id: "c-v", label: "Kamery Kotliny Kłodzkiej (devices.pl)", sw: ["pt", C.kameraDev], on: false, src: "kamery", filter: ["==", ["get", "zr"], "devices"]},
+    // Pojedyncze kamery małych operatorów (aerokluby, gminy, parafie): wspólna
+    // warstwa, żeby drzewo nie rosło o pozycję na każdą kamerę.
+    {id: "c-i", label: "Kamery lokalne (pojedyncze)", sw: ["pt", C.kameraInna], on: false, src: "kamery", filter: ["==", ["get", "zr"], "inne"]},
     {id: "c-l", label: "Kamery monitoringu (Lubin)", sw: ["pt", C.kameraLubin], on: false, src: "kamery", filter: ["==", ["get", "zr"], "lubin"]},
   ]},
   // Osobne pozycje, bo źródła mierzą co innego: sieć urzędowa z OSM pogodę
@@ -232,7 +235,7 @@ for (const g of TREE) for (const it of g.items) { it.group = g.id; ITEMS[it.id] 
 // Windy: kilkaset punktów zasłoniłoby region.
 const START = [
   "p-dal", "p-reg", "p-msc",
-  "c-d", "c-o", "c-g", "c-a", "c-z", "c-v", "c-l",
+  "c-d", "c-o", "c-g", "c-a", "c-z", "c-v", "c-i", "c-l",
   "m-pog", "m-wod", "m-dro", "m-inne",
   "w-radar", "w-ost", "a-pm",
   "r-A", "r-S", "r-DK", "r-DW", "d-ut",

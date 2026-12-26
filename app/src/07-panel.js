@@ -195,10 +195,10 @@ function describe(sel) {
     case "kamery": {
       const droga = p.zr === "trax", zOsm = p.zr === "osm", gora = p.zr === "gora", airmax = p.zr === "airmax", lubin = p.zr === "lubin";
       // `kotw`: kamera zakotwiczona w obiekcie OSM, operator w `op`.
-      const ztv = p.zr === "zachodnia", dev = p.zr === "devices", kotw = zOsm || gora || airmax || lubin || ztv || dev;
+      const ztv = p.zr === "zachodnia", dev = p.zr === "devices", inna = p.zr === "inne", kotw = zOsm || gora || airmax || lubin || ztv || dev || inna;
       kind = droga ? "Kamera drogowa" : zOsm ? "Kamera z OpenStreetMap"
         : gora ? "Kamera górska" : airmax ? "Kamera AirMAX" : lubin ? "Kamera monitoringu miejskiego"
-        : (ztv || dev) ? "Kamera widokowa" : "Kamera internetowa";
+        : (ztv || dev || inna) ? "Kamera widokowa" : "Kamera internetowa";
       title = p.n || "Kamera";
       sub = droga ? "GDDKiA · system TRAX" : kotw ? (esc(p.op) || "kamera otagowana w OSM")
         : ([p.msc, p.kraj].filter(Boolean).join(", ") || "kamera internetowa");
@@ -208,7 +208,7 @@ function describe(sel) {
         [droga ? "Droga" : "Kategoria", esc(p.kat)],
         ["Operator", droga ? "GDDKiA (stacja TRAX Elektronik)" : kotw ? (esc(p.op) || "nie podany w OSM") : "Windy.com"],
         // Współrzędnych operatora nie kopiujemy, położenie pochodzi z obiektu OSM.
-        ["Położenie", (ztv || dev) ? (p.przybl ? "środek miejscowości (przybliżone)" : "obiekt z OpenStreetMap")
+        ["Położenie", (ztv || dev || inna) ? (p.przybl ? "środek miejscowości (przybliżone)" : "obiekt z OpenStreetMap")
           : (droga || lubin) ? "najbliższe skrzyżowanie lub obiekt z OpenStreetMap" : null],
         ["Lista pobrana", akt && !isNaN(akt) ? akt.toLocaleString("pl-PL") : null]];
       // Adresy zdjęć Windy (token na 10 min) i TRAX (godzina w nazwie) są
@@ -240,6 +240,8 @@ function describe(sel) {
               ? `Podpis kamery nie wskazuje konkretnego obiektu, więc punkt to środek miejscowości z OpenStreetMap (${esc(p.osm)}), nie miejsce montażu.`
               : `Punkt to obiekt z OpenStreetMap (${esc(p.osm)}) wskazany w nazwie albo opisie kamery (${esc(p.kat)}), a nie dokładne miejsce montażu; błąd to zwykle kilkadziesiąt, najwyżej kilkaset metrów.`}
               Obraz otwiera się u operatora; mapa nie osadza podglądu.</p><p class="note">${atr(ztv ? "zachodnia" : "devices")}</p>`
+          : inna
+          ? `<p class="note">Punkt to obiekt z OpenStreetMap (${esc(p.osm)}): ${esc(p.kat)}, a nie dokładne miejsce montażu kamery. Obraz otwiera się u operatora; mapa nie osadza podglądu.</p><p class="note">${atr("inne")}</p>`
           : lubin
           ? `<p class="note">Kamera monitoringu miejskiego Lubina, nie kamera widokowa. Punkt to skrzyżowanie z OpenStreetMap (${esc(p.osm)}), przy którym kamera wisi, a nie dokładne miejsce montażu; od portalu mapa bierze tylko adres kamery i link. Obraz otwiera się u operatora, mapa nie osadza podglądu.</p>`
           : zOsm

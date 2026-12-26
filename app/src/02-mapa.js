@@ -32,7 +32,7 @@ const W = z => ["interpolate", ["linear"], ["zoom"], ...z];   // szerokość zal
 // Warunki Windy wymagają napisu „Webcams provided by windy.com” zawsze, gdy kamery
 // są widoczne, dlatego atrybucja siedzi na źródle, nie tylko w oknie licencji.
 const ATR_WARSTW = {
-  kamery: atr("windy", "trax", "airmax", "lubin", "zachodnia", "devices"),
+  kamery: atr("windy", "trax", "airmax", "lubin", "zachodnia", "devices", "inne"),
   stacje: atr("trax"),
   tablice: atr("trax"),
 };
@@ -329,6 +329,7 @@ function addLayers() {
   pt("c-a", "kamery", ITEMS["c-a"].filter);
   pt("c-z", "kamery", ITEMS["c-z"].filter);
   pt("c-v", "kamery", ITEMS["c-v"].filter);
+  pt("c-i", "kamery", ITEMS["c-i"].filter);
   pt("c-l", "kamery", ITEMS["c-l"].filter);
 
   // Pod wodowskazami IMGW, bo te niosą odczyt, a stacje tylko położenie.

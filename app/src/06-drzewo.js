@@ -124,7 +124,7 @@ const SZKIELET = ["r-A", "r-S", "r-DK", "w-r", "b-l"];
 // Krótkie podpisy pod miniaturami tła mapy (pełna nazwa w podpowiedzi).
 const KROTKO_TLA = {"b-none": "Czysta mapa", "b-orto": "Ortofoto", "b-s2": "Satelita", "b-nasa": "Satelita wczoraj",
   "b-noc": "Nocą", "b-topo": "Turystyczna"};
-const KAMERY = ["c-k", "c-d", "c-o", "c-g", "c-a", "c-z", "c-v", "c-l"];
+const KAMERY = ["c-k", "c-d", "c-o", "c-g", "c-a", "c-z", "c-v", "c-i", "c-l"];
 const PRESETY = [
   {id: "start", krotko: "szkielet regionu", label: "Start", opis: "Zestaw startowy: szkielet regionu", warstwy: () => ZESTAW_STARTOWY, podklad: "b-none"},
   {id: "kamery", krotko: "wszystkie kamery", label: "Kamery", opis: "Wszystkie kamery na tle dróg i rzek", warstwy: () => [...KAMERY]},

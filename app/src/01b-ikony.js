@@ -20,7 +20,7 @@ const IKONY = {
    s:   mnożnik rozmiaru: obiekty ważne większe, gęsto rozsiane mniejsze. */
 const IK = {
   "c-k": {ik: "kamera-widokowa"}, "c-g": {ik: "kamera-widokowa"}, "c-a": {ik: "kamera-widokowa"},
-  "c-z": {ik: "kamera-widokowa"}, "c-v": {ik: "kamera-widokowa"},
+  "c-z": {ik: "kamera-widokowa"}, "c-v": {ik: "kamera-widokowa"}, "c-i": {ik: "kamera-widokowa"},
   "c-d": {ik: "kamera-drogowa"},
   "c-o": {ik: "kamera-monitoringu"},
   "c-l": {ik: "kamera-monitoringu", s: .85},
