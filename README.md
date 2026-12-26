@@ -38,7 +38,7 @@
 
 Interaktywna mapa infrastruktury województwa dolnośląskiego i 30-kilometrowego
 pasa w Czechach i Niemczech: **85 059 obiektów** z OpenStreetMap
-w 18 warstwach, **530 kamer** i kilkanaście źródeł danych na żywo.
+w 18 warstwach, **542 kamer** i kilkanaście źródeł danych na żywo.
 
 - **Infrastruktura:** drogi i ulice, kolej, mosty i przeprawy, przejścia
   graniczne, lotniska, logistyka, energetyka, kopalnie, przemysł, wody, szczyty.

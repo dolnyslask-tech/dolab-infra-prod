@@ -24,7 +24,7 @@ LAYERS = ["swiat", "gminy", "woj-obrys", "drogi", "kolej", "woda", "przeprawy", 
 LAYERS_OPT = {"energetyka", "infra-punkty", "kopalnie", "przemysl", "akweny", "kamery",
               "ulice-lok", "ulice-mia", "stacje", "tablice", "szczyty"}
 
-ZRODLA_ZR = {"windy", "trax", "osm", "gora", "airmax", "lubin", "zachodnia", "devices"}
+ZRODLA_ZR = {"windy", "trax", "osm", "gora", "airmax", "lubin", "zachodnia", "devices", "inne"}
 WARSTWY_Z_ZR = ("kamery", "stacje", "tablice")
 
 LICENCJE = [
