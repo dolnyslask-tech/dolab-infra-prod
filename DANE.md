@@ -51,7 +51,7 @@ wyświetlania, na warunkach dostawców:
 - Sentinel-2 cloudless, https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0
 - OpenTopoMap (CC BY-SA 3.0), OpenRailwayMap (CC BY-SA 2.0)
 - Wysokości: Tilezen Joerd; SRTM data courtesy of the U.S. Geological Survey; EU-DEM: Produced using Copernicus data and information funded by the European Union
-- Kamery: GDDKiA / TRAX Elektronik, AirMAX, kamery.lubin.pl, Zachodnia TV, kamery.devices.pl, Aeroklub Wrocławski, strony ośrodków sudeckich, YouTube
+- Kamery: GDDKiA / TRAX Elektronik, AirMAX, kamery.lubin.pl, Zachodnia TV, kamery.devices.pl, Aeroklub Wrocławski, Aeroklub Zagłębia Miedziowego, kamery miejskie Legnicy i Oleśnicy, strony ośrodków sudeckich, YouTube
 
 ## Składniki wbudowane w plik HTML
 
