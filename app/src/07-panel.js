@@ -208,7 +208,7 @@ function describe(sel) {
         [droga ? "Droga" : "Kategoria", esc(p.kat)],
         ["Operator", droga ? "GDDKiA (stacja TRAX Elektronik)" : kotw ? (esc(p.op) || "nie podany w OSM") : "Windy.com"],
         // Współrzędnych operatora nie kopiujemy, położenie pochodzi z obiektu OSM.
-        ["Położenie", (ztv || dev || inna) ? (p.przybl ? "środek miejscowości (przybliżone)" : "obiekt z OpenStreetMap")
+        ["Położenie", (ztv || dev || inna) ? (p.przybl ? "środek miejscowości (przybliżone)" : p.pkt === "droga" ? "najbliższa droga z OpenStreetMap" : "obiekt z OpenStreetMap")
           : (droga || lubin) ? "najbliższe skrzyżowanie lub obiekt z OpenStreetMap" : null],
         ["Lista pobrana", akt && !isNaN(akt) ? akt.toLocaleString("pl-PL") : null]];
       // Adresy zdjęć Windy (token na 10 min) i TRAX (godzina w nazwie) są
@@ -243,6 +243,8 @@ function describe(sel) {
           : inna
           ? `<p class="note">${p.przybl
               ? `Punkt to środek miejscowości z OpenStreetMap (${esc(p.osm)}), a nie miejsce montażu kamery.`
+              : p.pkt === "droga"
+              ? "Punkt leży na drodze z OpenStreetMap najbliższej kamerze, zwykle do 100 m od niej, a nie w miejscu montażu."
               : `Punkt to obiekt z OpenStreetMap (${esc(p.osm)}): ${esc(p.kat)}, a nie dokładne miejsce montażu kamery.`} Obraz otwiera się u operatora; mapa nie osadza podglądu.</p><p class="note">${atr("inne")}</p>`
           : lubin
           ? `<p class="note">Kamera monitoringu miejskiego Lubina, nie kamera widokowa. Punkt to skrzyżowanie z OpenStreetMap (${esc(p.osm)}), przy którym kamera wisi, a nie dokładne miejsce montażu; od portalu mapa bierze tylko adres kamery i link. Obraz otwiera się u operatora, mapa nie osadza podglądu.</p>`
