@@ -1,5 +1,5 @@
 /* Pionowy telefon: widoki i warstwy jako arkusz wysuwany z dołu, pod paskiem
-   „Napisz, co pokazać”. Arkusz ciągnie się za uchwyt (albo za nagłówek „Warstwy” / „Widoki”),
+   „Napisz, co AI ma pokazać”. Arkusz ciągnie się za uchwyt (albo za nagłówek „Warstwy” / „Widoki”),
    puszczony nisko chowa się, stuknięcie w uchwyt chowa go i wysuwa.
 
    Schowany arkusz to ta sama klasa .hide co na komputerze, więc menu Widok,
@@ -26,14 +26,14 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
     left:auto!important;top:auto!important;bottom:auto!important;width:100%!important;height:auto!important;
     border:0;border-radius:0;box-shadow:none;background:#fff}
   /* Pisanie to najważniejsza czynność na mapie, więc pole ma
-     najmocniejszy kontur na ekranie: czarna ramka w żółtej obwódce i żółty przycisk. */
+     najmocniejszy kontur na ekranie: gruba czarna ramka, a obok żółty przycisk. */
   #grid.tryb-ai>.czat .czat-f{padding:6px 14px 18px;background:#fff}
   #grid.tryb-ai>.czat.z-karta .czat-f{padding-top:15px}
   #grid.tryb-ai>.czat form{gap:12px;align-items:stretch}
   #grid.tryb-ai>.czat textarea{min-height:52px;padding:12px 14px;border:2.5px solid #0B0B0B;border-radius:12px;background:#fff;color:var(--ink);
-    font-weight:500;line-height:24px;box-shadow:0 0 0 4px #FABC06;animation:arkZacheta 1.5s ease-out 1.2s 3}
+    font-weight:500;line-height:24px;box-shadow:none}
   #grid.tryb-ai>.czat textarea::placeholder{color:#4b5058;opacity:1}
-  #grid.tryb-ai>.czat textarea:focus{box-shadow:0 0 0 4px #FABC06,0 0 0 9px rgba(250,188,6,.35);animation:none}
+  #grid.tryb-ai>.czat textarea:focus{outline:0;box-shadow:0 0 0 3px rgba(11,11,11,.16)}
   #grid.tryb-ai>.czat #czatWyslij{min-width:88px;border:2.5px solid #0B0B0B;border-radius:12px;background:#FABC06;color:#0B0B0B;font-size:15px;font-weight:700}
   #grid.tryb-ai>.czat #czatWyslij:disabled{opacity:1;background:#EEF0F2;border-color:var(--rule-2);color:var(--ink-3)}
   #grid.tryb-ai>.czat .czat-pasek{color:var(--ink);font-weight:500}
@@ -65,7 +65,8 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   .tree .tnode>button{padding:10px 8px 10px 12px;gap:6px;white-space:normal}
   .tree .lyr{padding:8px 8px 8px 14px;gap:7px}
   .tree .lyr .lb{white-space:normal;line-height:1.25}
-  @media(max-width:360px){#grid.tryb-ai>.czat .czat-f{padding-left:12px;padding-right:12px}#grid.tryb-ai>.czat form{gap:10px}
+  @media(max-width:360px){#grid.tryb-ai>.czat textarea::placeholder{font-size:14px}
+    #grid.tryb-ai>.czat .czat-f{padding-left:12px;padding-right:12px}#grid.tryb-ai>.czat form{gap:10px}
     #grid.tryb-ai>.czat textarea{padding-left:10px;padding-right:6px}#grid.tryb-ai>.czat #czatWyslij{min-width:0;padding:8px 10px}
     .tree .tree-h{letter-spacing:.02em;padding-left:10px;padding-right:4px}
     .tree .tree-h .lnkbtn{padding:4px 6px;font-size:10px}.tree .tree-h-r{gap:2px}}
@@ -83,9 +84,7 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   .menubar .menu{left:8px;right:8px;min-width:0}
   .menubar .mi{padding:10px}
   .statusbar{height:calc(32px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
-}
-/* Kilka spokojnych błysków ramki po wejściu; przy „ogranicz ruch” app.css je wyłącza. */
-@keyframes arkZacheta{0%{box-shadow:0 0 0 4px #FABC06,0 0 0 4px rgba(250,188,6,.6)}100%{box-shadow:0 0 0 4px #FABC06,0 0 0 13px rgba(250,188,6,0)}}`;
+}`;
   document.head.appendChild(s);
 })();
 
