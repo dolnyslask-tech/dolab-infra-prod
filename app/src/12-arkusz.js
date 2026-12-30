@@ -36,9 +36,23 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   #grid.tryb-ai>.czat textarea:focus{outline:0;box-shadow:0 0 0 3px rgba(11,11,11,.16)}
   #grid.tryb-ai>.czat #czatWyslij{min-width:88px;border:2.5px solid #0B0B0B;border-radius:12px;background:#FABC06;color:#0B0B0B;font-size:15px;font-weight:700}
   #grid.tryb-ai>.czat #czatWyslij:disabled{opacity:1;background:#EEF0F2;border-color:var(--rule-2);color:var(--ink-3)}
-  #grid.tryb-ai>.czat .czat-pasek{color:var(--ink);font-weight:500}
+  /* Stan po wysłaniu nie może niczego przesuwać: praca i „gotowe” pokazują się w samym
+     przycisku (i w polu, patrz niżej), a odpowiedź lub błąd jako dymek nad arkuszem. */
+  #grid.tryb-ai>.czat #czatWyslij{position:relative}
+  #grid.tryb-ai>.czat .czat-f:has(.czat-pasek.on.praca) #czatWyslij,
+  #grid.tryb-ai>.czat .czat-f:has(.czat-pasek.on.gotowe) #czatWyslij{color:transparent;background:#FABC06;border-color:#0B0B0B}
+  .czat-f:has(.czat-pasek.on.praca) #czatWyslij::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;
+    border:3px solid rgba(11,11,11,.22);border-top-color:#0B0B0B;border-radius:50%;animation:czatKrec .8s linear infinite}
+  .czat-f:has(.czat-pasek.on.gotowe) #czatWyslij::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:9px;margin:-8px 0 0 -9px;
+    border:solid #0B0B0B;border-width:0 0 3px 3px;transform:rotate(-45deg)}
+  #grid.tryb-ai>.czat .czat-pasek{position:absolute;left:12px;right:12px;bottom:calc(100% + 38px);margin:0;max-height:none;
+    padding:10px 14px;border-radius:12px;background:#0B0B0B;color:#fff;font-size:13.5px;line-height:1.45;pointer-events:none;
+    transition:opacity .2s;box-shadow:0 10px 26px -10px rgba(15,23,42,.6)}
+  #grid.tryb-ai>.czat .czat-pasek.on{max-height:30vh;margin:0;overflow-y:auto;pointer-events:auto;touch-action:pan-y}
+  /* Dla czytnika ekranu tekst zostaje, wzrokowo zastępuje go przycisk. */
+  #grid.tryb-ai>.czat .czat-pasek.praca,#grid.tryb-ai>.czat .czat-pasek.gotowe{clip-path:inset(50%);pointer-events:none}
   #grid.tryb-ai>.czat .czat-pow,#grid.tryb-ai>.czat .czat-uchwyt,#grid.tryb-ai>.czat .czat-rozm{display:none}
-  #grid.tryb-ai>.czat .czat-pasek{margin-left:2px}
+  #grid.tryb-ai>.czat .czat-krec{display:none}
   #grid.tryb-ai>.czat .czat-f .czat-ai-x{top:-28px;right:4px;width:36px;height:28px;border:0;background:none;box-shadow:none}
   #grid.tryb-ai>.czat .czat-f .czat-ai-x svg{width:11px;height:11px}
   #grid.tryb-ai>.czat .czat-karta{order:0;border-bottom:1px solid var(--rule)!important;max-height:38vh;overflow-y:auto;touch-action:pan-y;padding-top:12px;border:0}
@@ -94,7 +108,7 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   u.type = "button"; u.className = "ark-uchwyt"; u.id = "arkUchwyt";
   u.setAttribute("aria-controls", "tree");
   g.insertBefore(u, cz);
-  WOLNO_PRZEWIJAC.push("presety", "czatKarta");
+  WOLNO_PRZEWIJAC.push("presety", "czatKarta", "czatPasek");
 
   const ZAMKNIJ = 80, MIN = 130;
   const wysDolu = () => u.offsetHeight + (TRYB_AI.on ? cz.offsetHeight : 0);
@@ -180,6 +194,12 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
     if (karta) { schowanyDlaKarty = otwarty(); if (schowanyDlaKarty) showTree(false); }
     else { if (schowanyDlaKarty && !otwarty() && PION.matches) showTree(true); schowanyDlaKarty = false; }
   }).observe(cz, {attributes: true, attributeFilter: ["class"]});
+  // Pole po wysłaniu jest puste, więc podpowiedź mówi, że trwa praca.
+  const pole = $("#czatIn"), podpowiedz = pole.placeholder;
+  new MutationObserver(() => {
+    const p = $("#czatPasek").classList, praca = PION.matches && p.contains("on") && p.contains("praca");
+    pole.placeholder = praca ? "Trwa zmiana…" : podpowiedz;
+  }).observe($("#czatPasek"), {attributes: true, attributeFilter: ["class"]});
   const mierz = new ResizeObserver(() => {
     if (PION.matches) g.style.setProperty("--dol", Math.round(g.getBoundingClientRect().bottom - u.getBoundingClientRect().top) + "px");
   });
