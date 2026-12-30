@@ -17,20 +17,31 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   #grid .kraw,#grid .grip,#grid .tree>.panel-x{display:none}
 
   #grid>.ark-uchwyt{order:1;flex:none;position:relative;z-index:44;display:flex;align-items:center;justify-content:center;
-    width:100%;height:28px;margin:0;padding:0;border:0;border-top:1px solid var(--rule-2);border-radius:16px 16px 0 0;
-    background:#fff;box-shadow:0 -10px 28px -14px rgba(15,23,42,.35);cursor:grab;touch-action:none}
-  .ark-uchwyt::before{content:"";width:44px;height:5px;border-radius:999px;background:var(--ink-4)}
-  .ark-ciagnie .ark-uchwyt::before{background:var(--ink)}
+    width:100%;height:28px;margin:0;padding:0;border:0;border-radius:18px 18px 0 0;
+    background:#0B0B0B;box-shadow:0 -10px 28px -14px rgba(15,23,42,.6);cursor:grab;touch-action:none}
+  .ark-uchwyt::before{content:"";width:44px;height:5px;border-radius:999px;background:#7d838b}
+  .ark-ciagnie .ark-uchwyt::before{background:#fff}
 
   #grid.tryb-ai>.czat{order:2;flex:none;position:relative;transform:none;z-index:45;max-height:none;
     left:auto!important;top:auto!important;bottom:auto!important;width:100%!important;height:auto!important;
     border:0;border-radius:0;box-shadow:none;background:#fff}
-  #grid.tryb-ai>.czat .czat-f{padding:2px 12px 10px}
+  /* Pisanie to najważniejsza czynność na mapie, więc pasek jest jedynym czarnym
+     blokiem na ekranie: białe pole w żółtej ramce i żółty przycisk. */
+  #grid.tryb-ai>.czat .czat-f{padding:4px 12px 16px;background:#0B0B0B}
+  #grid.tryb-ai>.czat.z-karta .czat-f{padding-top:15px}
+  #grid.tryb-ai>.czat form{gap:8px;align-items:stretch}
+  #grid.tryb-ai>.czat textarea{min-height:52px;padding:14px;border:0;border-radius:12px;background:#fff;color:var(--ink);
+    font-weight:500;line-height:24px;box-shadow:0 0 0 3px #FABC06;animation:arkZacheta 1.5s ease-out 1.2s 3}
+  #grid.tryb-ai>.czat textarea::placeholder{color:#4b5058;opacity:1}
+  #grid.tryb-ai>.czat textarea:focus{box-shadow:0 0 0 3px #FABC06,0 0 0 7px rgba(250,188,6,.35);animation:none}
+  #grid.tryb-ai>.czat #czatWyslij{min-width:88px;margin-left:3px;border-radius:12px;background:#FABC06;color:#0B0B0B;font-size:15px;font-weight:700}
+  #grid.tryb-ai>.czat #czatWyslij:disabled{opacity:1;background:#3a3d42;color:#c3c8ce}
+  #grid.tryb-ai>.czat .czat-pasek{color:#fff}
   #grid.tryb-ai>.czat .czat-pow,#grid.tryb-ai>.czat .czat-uchwyt,#grid.tryb-ai>.czat .czat-rozm{display:none}
   #grid.tryb-ai>.czat .czat-pasek{margin-left:2px}
-  #grid.tryb-ai>.czat .czat-f .czat-ai-x{top:-28px;right:4px;width:36px;height:28px;border:0;background:none;box-shadow:none}
+  #grid.tryb-ai>.czat .czat-f .czat-ai-x{color:#c3c8ce;top:-28px;right:4px;width:36px;height:28px;border:0;background:none;box-shadow:none}
   #grid.tryb-ai>.czat .czat-f .czat-ai-x svg{width:11px;height:11px}
-  #grid.tryb-ai>.czat .czat-karta{order:0;max-height:38vh;overflow-y:auto;touch-action:pan-y;padding-top:4px;border-top:0}
+  #grid.tryb-ai>.czat .czat-karta{order:0;max-height:38vh;overflow-y:auto;touch-action:pan-y;padding-top:12px;border:0}
 
   #grid>.tree{order:3;flex:0 1 auto;position:relative;left:auto;top:auto;bottom:auto;z-index:43;
     width:100%;height:var(--ark,240px);min-height:0;border:0;border-top:1px solid var(--rule);box-shadow:none;
@@ -70,7 +81,9 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   .menubar .menu{left:8px;right:8px;min-width:0}
   .menubar .mi{padding:10px}
   .statusbar{height:calc(32px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
-}`;
+}
+/* Kilka spokojnych błysków ramki po wejściu; przy „ogranicz ruch” app.css je wyłącza. */
+@keyframes arkZacheta{0%{box-shadow:0 0 0 3px #FABC06,0 0 0 3px rgba(250,188,6,.6)}100%{box-shadow:0 0 0 3px #FABC06,0 0 0 13px rgba(250,188,6,0)}}`;
   document.head.appendChild(s);
 })();
 
