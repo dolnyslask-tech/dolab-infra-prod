@@ -57,7 +57,7 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   #grid.tryb-ai>.czat .czat-f .czat-ai-x svg{width:11px;height:11px}
   #grid.tryb-ai>.czat .czat-karta{order:0;border-bottom:1px solid var(--rule)!important;max-height:38vh;overflow-y:auto;touch-action:pan-y;padding-top:12px;border:0}
 
-  #grid>.tree{order:3;background:#F1F3F5;flex:0 1 auto;position:relative;left:auto;top:auto;bottom:auto;z-index:43;
+  #grid>.tree{order:3;background:#fff;flex:0 1 auto;position:relative;left:auto;top:auto;bottom:auto;z-index:43;
     width:100%;height:var(--ark,240px);min-height:0;border:0;border-top:1px solid var(--rule);box-shadow:none;
     overflow:hidden;transition:height .24s var(--ease)}
   #grid>.tree.hide{height:0;border:0}
