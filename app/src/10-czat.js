@@ -441,7 +441,7 @@ function polozKafelek(x, y) {
   const p = $("#czat");
   let chwyt = null;
   p.addEventListener("pointerdown", e => {
-    if (!TRYB_AI.on || e.button !== 0 || e.target.closest("textarea,button,.czat-rozm,a,iframe")) return;
+    if (!TRYB_AI.on || PION.matches || e.button !== 0 || e.target.closest("textarea,button,.czat-rozm,a,iframe")) return;   // w pionie ciągnie się arkusz (12-arkusz.js)
     const r = p.getBoundingClientRect(), g = $("#grid").getBoundingClientRect();
     chwyt = {dx: e.clientX - r.left, dy: e.clientY - r.top, gx: g.left, gy: g.top};
     p.classList.add("ciagnie");
