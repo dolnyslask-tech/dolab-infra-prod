@@ -179,7 +179,7 @@ const CZAT = {stan: "wait", wydano: 0, limit: 0, wiadomosci: [], zajety: false};
         <b>Cześć, tu Steve.</b> Napisz zwykłymi słowami, co chcesz zobaczyć, a włączę albo wyłączę odpowiednie warstwy mapy. Kliknięty obiekt pokażę tutaj jako kartę. Na przykład:
         <div class="czat-pow-p"><button type="button" data-p="Pokaż kamery i ostrzeżenia pogodowe">Pokaż kamery i ostrzeżenia pogodowe</button><button type="button" data-p="Zostaw tylko kolej">Zostaw tylko kolej</button><button type="button" data-p="Gdzie są wodowskazy na rzekach?">Gdzie są wodowskazy na rzekach?</button><button type="button" data-p="Włącz linie wysokiego napięcia i elektrownie">Włącz linie wysokiego napięcia i elektrownie</button></div>
       </div>
-      <form id="czatForm"><span class="czat-uchwyt" id="czatUchwyt" title="Przeciągnij, aby przesunąć"><svg viewBox="0 0 10 16"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></span><textarea id="czatIn" rows="1" placeholder="Napisz, co pokazać…"></textarea>
+      <form id="czatForm"><span class="czat-uchwyt" id="czatUchwyt" title="Przeciągnij, aby przesunąć"><svg viewBox="0 0 10 16"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></span><textarea id="czatIn" rows="1" placeholder="Napisz, co AI ma pokazać…"></textarea>
         <button type="submit" id="czatWyslij">Wyślij</button>
         <button type="button" class="icon-x czat-ai-x" id="czatAiX" title="Wyjdź z trybu AI (Ctrl+K)"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></form>
       <div class="czat-pasek" id="czatPasek" role="status"><span class="czat-krec"></span><span id="czatPasekT"></span></div>
@@ -441,7 +441,7 @@ function polozKafelek(x, y) {
   const p = $("#czat");
   let chwyt = null;
   p.addEventListener("pointerdown", e => {
-    if (!TRYB_AI.on || e.button !== 0 || e.target.closest("textarea,button,.czat-rozm,a,iframe")) return;
+    if (!TRYB_AI.on || PION.matches || e.button !== 0 || e.target.closest("textarea,button,.czat-rozm,a,iframe")) return;   // w pionie ciągnie się arkusz (12-arkusz.js)
     const r = p.getBoundingClientRect(), g = $("#grid").getBoundingClientRect();
     chwyt = {dx: e.clientX - r.left, dy: e.clientY - r.top, gx: g.left, gy: g.top};
     p.classList.add("ciagnie");
