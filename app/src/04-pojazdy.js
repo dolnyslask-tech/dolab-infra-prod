@@ -106,10 +106,7 @@ function naprawWidok(recznie, powod) {
   const app = document.querySelector(".app");
   // Przy klawiaturze ekranowej window.innerHeight na Androidzie różni się od wysokości
   // strony, choć układ jest dobry. Naprawa w trakcie pisania tylko by nim szarpała.
-  if (!recznie && pisanieNaDotyku()) {
-    if (app.style.height) { app.style.height = ""; map.resize(); }
-    return false;
-  }
+  if (!recznie && pisanieNaDotyku()) return false;
   const m = zmierzWidok(powod || (recznie ? "recznie" : "cykl"));
   const rozjazd = Math.abs(m.app - m.okno);
 
