@@ -15,7 +15,17 @@ __APP_CSS__
 </head>
 <body>
 <!-- Ekran startowy: rysuje się, zanim wczyta się reszta 20 MB pliku. Znika z klasą mapa-gotowa na body. -->
-<div class="start" id="start" role="status"><img id="startHerb" alt="" src="data:image/png;base64,__LOGO__"><i></i><span>Wczytuję mapę…</span></div>
+<div class="start" id="start" role="status"><img id="startHerb" alt="" src="data:image/png;base64,__LOGO__"><i></i><span>Wczytuję mapę…</span>
+  <div class="start-n" id="startN" aria-hidden="true"><p>Łączę z serwerami Dolnośląskiego Laboratorium Nowych Technologii…</p><p>Sprawdzam zdarzenia na drogach…</p><p>Obliczam trasy pociągów dalekobieżnych…</p><p>Aktualizuję widok z kamer…</p><p>Odczytuję wodowskazy na Odrze…</p><p>Pytam satelity, czy nas widzą…</p><p>Szukam wolnego miejsca na A4…</p><p>Liczę krasnale we Wrocławiu…</p><p>Czekam na zielone na Legnickiej…</p><p>Mierzę Śnieżkę, dalej 1603 m…</p><p>Dmucham na chmury nad Karkonoszami…</p><p>Budzę Steve’a, już parzy kawę…</p></div></div>
+<script>
+// Napisy zmienia sam CSS, bo skrypt mapy blokuje stronę na czas wczytywania. Pierwszy jest stały,
+// reszta w losowej kolejności, żeby przy każdym wejściu trafiały się inne.
+(function () {
+  var n = document.getElementById("startN"), p = [].slice.call(n.children, 1);
+  while (p.length) n.appendChild(p.splice(Math.floor(Math.random() * p.length), 1)[0]);
+  [].forEach.call(n.children, function (e, i) { e.style.animationDelay = i * 1.8 + "s"; });
+})();
+</script>
 <div class="app">
   <div class="menubar" id="menubar">
     <img class="mb-logo" alt="DoLab" id="mbLogo">
