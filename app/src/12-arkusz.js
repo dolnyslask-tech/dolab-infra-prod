@@ -12,7 +12,7 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   s.textContent = `
 .ark-uchwyt{display:none}
 @media(orientation:portrait) and (max-width:767px){
-  #grid{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:var(--klaw,0px)}
+  #grid{position:relative;display:flex;flex-direction:column;justify-content:flex-end}
   #grid>.mapcol{position:absolute;inset:0;border:0}
   #grid .kraw,#grid .grip,#grid .tree>.panel-x{display:none}
 
@@ -63,7 +63,6 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   #grid>.tree.hide{height:0;border:0}
   /* W trakcie ciągnięcia zawartość zostaje widoczna także tuż przed schowaniem. */
   #grid.ark-ciagnie>.tree{transition:none}
-  #grid.z-klaw>.tree{height:0;border:0}
 
   /* Warstwy po lewej, widoki po prawej, każda kolumna przewija się osobno. */
   .tree .tree-scroll{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
@@ -205,25 +204,14 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   });
   [t, cz, g].forEach(el => mierz.observe(el));
 
-  // Klawiatura ekranowa zwykle nie zmienia wysokości strony, tylko ją zasłania, więc pasek
-  // do pisania trzeba podnieść samemu. Mierzymy, ile siatki wystaje pod widoczny obszar.
-  // Nie z window.innerHeight: Chrome na Androidzie liczy je razem z paskiem adresu
-  // i pasek do pisania wisiał kilkadziesiąt pikseli nad klawiaturą.
-  const vv = window.visualViewport;
-  function klawiatura() {
-    const zas = PION.matches && vv.scale < 1.05 ? Math.round(g.getBoundingClientRect().bottom - vv.offsetTop - vv.height) : 0;
-    // Drugi warunek: przeglądarki, które przy klawiaturze zmniejszają samą stronę.
-    const jest = zas > 60 || (PION.matches && document.activeElement === pole && vv.height < screen.height * .7);
-    g.classList.toggle("z-klaw", jest);
-    g.style.setProperty("--klaw", (jest ? Math.max(0, zas) : 0) + "px");
-  }
-  if (vv) {
-    // Układ strony dogania klawiaturę z opóźnieniem, stąd ponowne pomiary.
-    const zmierz = () => { klawiatura(); for (const ms of [60, 250, 600]) setTimeout(klawiatura, ms); };
-    vv.addEventListener("resize", zmierz); vv.addEventListener("scroll", klawiatura);
-    pole.addEventListener("focus", zmierz); pole.addEventListener("blur", zmierz);
-    new ResizeObserver(klawiatura).observe(document.querySelector(".app"));
-  }
+  // Klawiatura ekranowa ma się po prostu pojawić nad stroną: pasek i arkusz zostają na
+  // miejscu (decyzja właściciela, 12.2026). Wysokość strony zamrażamy na czas pisania, bo
+  // część przeglądarek zmniejsza stronę razem z klawiaturą. Gdy pole wypada pod klawiaturą,
+  // przeglądarka sama przesuwa do niego widok, bez zmiany układu.
+  const app = document.querySelector(".app");
+  pole.addEventListener("focus", () => { if (PION.matches) app.style.height = app.offsetHeight + "px"; });
+  pole.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== pole) app.style.height = ""; }, 500));
+
   // 10-czat.js ustawia wysokość bez ramki pola, więc przy grubej ramce brakowało kilku pikseli.
   pole.addEventListener("input", () => {
     if (PION.matches) pole.style.height = parseFloat(pole.style.height) + pole.offsetHeight - pole.clientHeight + "px";
@@ -240,7 +228,7 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   function uklad() {
     opisz();
     if (PION.matches) ustaw(przytnij(czesc * g.clientHeight));
-    if (vv) klawiatura();
+    app.style.height = "";
     marginesMapy(0);
     map.resize();
   }
