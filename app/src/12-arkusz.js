@@ -30,7 +30,7 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   #grid.tryb-ai>.czat .czat-f{padding:6px 14px 18px;background:#fff}
   #grid.tryb-ai>.czat.z-karta .czat-f{padding-top:15px}
   #grid.tryb-ai>.czat form{gap:12px;align-items:stretch}
-  #grid.tryb-ai>.czat textarea{min-height:52px;padding:12px 14px;border:2.5px solid #0B0B0B;border-radius:12px;background:#fff;color:var(--ink);
+  #grid.tryb-ai>.czat textarea{min-height:52px;scrollbar-width:none;padding:12px 14px;border:2.5px solid #0B0B0B;border-radius:12px;background:#fff;color:var(--ink);
     font-weight:500;line-height:24px;box-shadow:none}
   #grid.tryb-ai>.czat textarea::placeholder{color:#4b5058;opacity:1}
   #grid.tryb-ai>.czat textarea:focus{outline:0;box-shadow:0 0 0 3px rgba(11,11,11,.16)}
@@ -108,7 +108,7 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   u.type = "button"; u.className = "ark-uchwyt"; u.id = "arkUchwyt";
   u.setAttribute("aria-controls", "tree");
   g.insertBefore(u, cz);
-  WOLNO_PRZEWIJAC.push("presety", "czatKarta", "czatPasek");
+  WOLNO_PRZEWIJAC.push("presety", "czatKarta", "czatPasek", "czatIn");
 
   const ZAMKNIJ = 80, MIN = 130;
   const wysDolu = () => u.offsetHeight + (TRYB_AI.on ? cz.offsetHeight : 0);
@@ -205,16 +205,29 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
   });
   [t, cz, g].forEach(el => mierz.observe(el));
 
-  // Klawiatura ekranowa nie zmienia wysokości strony, tylko ją zasłania,
-  // więc pasek do pisania trzeba podnieść samemu.
+  // Klawiatura ekranowa zwykle nie zmienia wysokości strony, tylko ją zasłania, więc pasek
+  // do pisania trzeba podnieść samemu. Mierzymy, ile siatki wystaje pod widoczny obszar.
+  // Nie z window.innerHeight: Chrome na Androidzie liczy je razem z paskiem adresu
+  // i pasek do pisania wisiał kilkadziesiąt pikseli nad klawiaturą.
   const vv = window.visualViewport;
   function klawiatura() {
-    const zas = PION.matches ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-    const jest = zas > 120;
+    const zas = PION.matches && vv.scale < 1.05 ? Math.round(g.getBoundingClientRect().bottom - vv.offsetTop - vv.height) : 0;
+    // Drugi warunek: przeglądarki, które przy klawiaturze zmniejszają samą stronę.
+    const jest = zas > 60 || (PION.matches && document.activeElement === pole && vv.height < screen.height * .7);
     g.classList.toggle("z-klaw", jest);
-    g.style.setProperty("--klaw", (jest ? Math.max(0, zas - $("#status").offsetHeight) : 0) + "px");
+    g.style.setProperty("--klaw", (jest ? Math.max(0, zas) : 0) + "px");
   }
-  if (vv) { vv.addEventListener("resize", klawiatura); vv.addEventListener("scroll", klawiatura); }
+  if (vv) {
+    // Układ strony dogania klawiaturę z opóźnieniem, stąd ponowne pomiary.
+    const zmierz = () => { klawiatura(); for (const ms of [60, 250, 600]) setTimeout(klawiatura, ms); };
+    vv.addEventListener("resize", zmierz); vv.addEventListener("scroll", klawiatura);
+    pole.addEventListener("focus", zmierz); pole.addEventListener("blur", zmierz);
+    new ResizeObserver(klawiatura).observe(document.querySelector(".app"));
+  }
+  // 10-czat.js ustawia wysokość bez ramki pola, więc przy grubej ramce brakowało kilku pikseli.
+  pole.addEventListener("input", () => {
+    if (PION.matches) pole.style.height = parseFloat(pole.style.height) + pole.offsetHeight - pole.clientHeight + "px";
+  });
 
   // Stały kadr startowy jest pod szeroki ekran; w pionie dopasowujemy całe województwo.
   const obrys = new maplibregl.LngLatBounds();
