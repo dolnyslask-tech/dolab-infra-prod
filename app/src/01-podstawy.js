@@ -1,4 +1,6 @@
 "use strict";
+// Gdy mapa nie wstanie (np. brak WebGL), ekran startowy nie może zasłaniać strony na zawsze.
+setTimeout(() => document.body.classList.add("mapa-gotowa"), 20000);
 const D = window.INFRA;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

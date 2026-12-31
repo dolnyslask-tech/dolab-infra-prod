@@ -733,20 +733,15 @@ table.lic.prv code,.modal-b p code{font-family:var(--mono);font-size:11px}
 #btnFull .fs-wyj,#btnFull.on .fs-wej{display:none}
 #btnFull.on .fs-wyj{display:inline}
 
-/* Szkielety na czas wczytywania 20 MB pliku: HTML z nimi rysuje się, zanim ruszy
-   skrypt. renderPresety i renderTree podmieniają je na prawdziwą zawartość, a mapa
-   zdejmuje swój szkielet klasą mapa-gotowa na body. */
-.szk{background:linear-gradient(90deg,#eceef1 0%,#f6f7f9 40%,#eceef1 80%);background-size:300% 100%;
-  animation:szk 1.4s ease-in-out infinite;border-radius:8px}
-@keyframes szk{0%{background-position:100% 0}100%{background-position:0 0}}
-.szk-pre{height:34px;margin:0 0 7px}
-.szk-tla{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 12px 14px}
-.szk-tlo{height:44px}
-.szk-w{height:14px;margin:0 12px 12px 34px;border-radius:5px}
+/* Ekran startowy na czas wczytywania 20 MB pliku: herb i kółko na białym tle. */
+.start{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:26px;background:#fff;transition:opacity .35s ease,visibility 0s .35s}
+.start img{height:88px;width:auto;display:block}
+/* Obrót przez transform liczy karta graficzna, więc kółko nie staje, gdy skrypt parsuje dane. */
+.start i{width:32px;height:32px;border:3px solid var(--rule);border-top-color:#0B0B0B;border-radius:50%;
+  animation:startKrec .9s linear infinite;will-change:transform}
+.start span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mapa-gotowa .start{opacity:0;visibility:hidden;pointer-events:none}
+.mapa-gotowa .start i{animation:none}
+@keyframes startKrec{to{transform:rotate(360deg)}}
 body:not(.mapa-gotowa) .coord{visibility:hidden}
-body:not(.mapa-gotowa) #map{background:#f3f4f6}
-body:not(.mapa-gotowa) #map::after{content:"Wczytuję mapę…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font:600 13px var(--sans);color:var(--ink-3);letter-spacing:.02em;
-  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%) #eef0f2;background-size:250% 100%;
-  animation:szk 1.6s ease-in-out infinite;z-index:1}
-@media (prefers-reduced-motion:reduce){.szk,body:not(.mapa-gotowa) #map::after{animation:none}}

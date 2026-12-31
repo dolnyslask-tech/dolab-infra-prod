@@ -14,9 +14,12 @@ __APP_CSS__
 </style>
 </head>
 <body>
+<!-- Ekran startowy: rysuje się, zanim wczyta się reszta 20 MB pliku. Znika z klasą mapa-gotowa na body. -->
+<div class="start" id="start" role="status"><img id="startHerb" alt="" src="data:image/png;base64,__LOGO__"><i></i><span>Wczytuję mapę…</span></div>
 <div class="app">
   <div class="menubar" id="menubar">
-    <img class="mb-logo" alt="DoLab" src="data:image/png;base64,__LOGO__">
+    <img class="mb-logo" alt="DoLab" id="mbLogo">
+    <script>document.getElementById("mbLogo").src = document.getElementById("startHerb").src;</script>
     <div class="mb-nazwa">Mapa infrastruktury<span class="mb-beta">beta</span></div>
     <div class="mb-sep"></div>
     <div class="mb"><button>Plik</button><div class="menu">
@@ -64,13 +67,13 @@ __APP_CSS__
       <button class="icon-x panel-x" data-act="tree" title="Schowaj panel warstw (Ctrl+B)"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
       <div class="tree-scroll" id="treeScroll">
       <div class="pre-h">Widoki</div>
-      <div class="presety" id="presety"><div class="szk szk-pre"></div><div class="szk szk-pre"></div><div class="szk szk-pre"></div><div class="szk szk-pre"></div><div class="szk szk-pre"></div><div class="szk szk-pre"></div><div class="szk szk-pre"></div><div class="szk szk-pre"></div><div class="szk szk-pre"></div><div class="szk szk-pre"></div></div>
+      <div class="presety" id="presety"></div>
       <div class="tree-h"><span>Warstwy</span>
         <div class="tree-h-r">
           <button class="lnkbtn" data-act="layers-all" title="Zaznacz wszystkie warstwy">Wszystko</button>
           <button class="lnkbtn" data-act="layers-none" title="Odznacz wszystkie warstwy">Nic</button>
         </div></div>
-      <div class="tree-b" id="treeBody"><div class="szk-tla"><div class="szk szk-tlo"></div><div class="szk szk-tlo"></div><div class="szk szk-tlo"></div><div class="szk szk-tlo"></div><div class="szk szk-tlo"></div><div class="szk szk-tlo"></div></div><div class="szk szk-w" style="width:78%"></div><div class="szk szk-w" style="width:64%"></div><div class="szk szk-w" style="width:82%"></div><div class="szk szk-w" style="width:58%"></div><div class="szk szk-w" style="width:70%"></div><div class="szk szk-w" style="width:76%"></div><div class="szk szk-w" style="width:62%"></div><div class="szk szk-w" style="width:80%"></div><div class="szk szk-w" style="width:55%"></div><div class="szk szk-w" style="width:68%"></div></div>
+      <div class="tree-b" id="treeBody"></div>
       </div>
     </nav>
 
