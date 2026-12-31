@@ -741,6 +741,14 @@ table.lic.prv code,.modal-b p code{font-family:var(--mono);font-size:11px}
 .start i{width:32px;height:32px;border:3px solid var(--rule);border-top-color:#0B0B0B;border-radius:50%;
   animation:startKrec .9s linear infinite;will-change:transform}
 .start span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Napisy leżą jeden na drugim i pokazują się po kolei: 12 napisów po 1,8 s = 21.6 s.
+   Zmiana ich liczby w index.html wymaga zmiany czasu i procentów (100/12 = 8.33%). */
+.start-n{display:grid;width:min(300px,84vw);height:44px;margin-top:-6px;text-align:center}
+.start-n p{grid-area:1/1;margin:0;font-size:14.5px;font-weight:500;line-height:1.45;color:var(--ink-3);text-wrap:balance;
+  opacity:0;animation:startNapis 21.6s linear infinite}
+@keyframes startNapis{0%{opacity:0}1.2%{opacity:1}7.13%{opacity:1}8.33%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.start-n p:first-child{opacity:1}}
+.mapa-gotowa .start-n p{animation:none}
 .mapa-gotowa .start{opacity:0;visibility:hidden;pointer-events:none}
 .mapa-gotowa .start i{animation:none}
 @keyframes startKrec{to{transform:rotate(360deg)}}
