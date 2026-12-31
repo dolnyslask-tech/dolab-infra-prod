@@ -84,10 +84,10 @@ const PION = matchMedia("(orientation:portrait) and (max-width:767px)");
     #grid.tryb-ai>.czat textarea{padding-left:10px;padding-right:6px}#grid.tryb-ai>.czat #czatWyslij{min-width:0;padding:8px 10px}
     .tree .tree-h{letter-spacing:.02em;padding-left:10px;padding-right:4px}
     .tree .tree-h .lnkbtn{padding:4px 6px;font-size:10px}.tree .tree-h-r{gap:2px}}
-  .tree .lyr .cb,.tree .tgsel{width:19px;height:19px;border-radius:5px}
-  .tree .lyr input:checked+.cb::after{width:9px;height:5px}
-  .tree .tgsel.all::after{left:3.5px;top:4.5px;width:9px;height:5px}
-  .tree .tgsel.mix::after{left:3.5px;top:7px;width:9px}
+  .tree .lyr .cb,.tree .tgsel{width:22px;height:22px;border-radius:6px}
+  .tree .lyr input:checked+.cb::after{width:11px;height:6px}
+  .tree .tgsel.all::after{left:4px;top:5px;width:11px;height:6px}
+  .tree .tgsel.mix::after{left:4px;top:8.5px;width:11px}
   .tree .tlo-karty{grid-template-columns:repeat(2,minmax(0,1fr))}
 
   /* Skala i atrybucja zawsze nad arkuszem. */
