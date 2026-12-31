@@ -361,7 +361,7 @@ function miaraWidoku() {
   const app = document.querySelector(".app");
   if (!app) return "";
   const h = Math.round(app.getBoundingClientRect().height);
-  const zle = Math.abs(h - window.innerHeight) > 2;
+  const zle = !pisanieNaDotyku() && Math.abs(h - window.innerHeight) > 2;
   return `<span class="st-diag${zle ? " zle" : ""}"><span class="st-sep"></span><span class="st-miara${zle ? " zle" : ""}" title="Wysokość okna przeglądarki kontra wysokość aplikacji. Różnica oznacza rozjechany układ.">`
     + `okno ${window.innerWidth}×${window.innerHeight} · widok ${h}${napraw.ile ? ` · napraw ${napraw.ile}` : ""}</span></span>`;
 }
